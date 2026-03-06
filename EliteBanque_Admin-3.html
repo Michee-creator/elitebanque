@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EliteBanque — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1f3a;--navy2:#142d52;--navy3:#1e3f6f;
+  --blue:#1a56db;--blue2:#2563eb;--blue-light:#dbeafe;
+  --white:#fff;--off:#f8fafc;--light:#f1f5f9;
+  --border:#e2e8f0;--muted:#94a3b8;--text:#0f172a;--text2:#64748b;
+  --green:#15803d;--green-bg:#dcfce7;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --gold:#d97706;--gold-bg:#fef3c7;
+  --font:'DM Sans',sans-serif;--display:'DM Serif Display',serif;
+  --r:10px;--r2:16px;--shadow:0 1px 8px rgba(11,31,58,.08);--shadow2:0 4px 24px rgba(11,31,58,.14);
+}
+body{font-family:var(--font);background:var(--off);color:var(--text);min-height:100vh}
+
+/* ── LOGIN ── */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);background-image:radial-gradient(ellipse at 60% 40%,rgba(26,86,219,.25) 0%,transparent 70%)}
+.login-card{background:var(--white);border-radius:var(--r2);padding:40px;width:100%;max-width:400px;box-shadow:var(--shadow2)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-icon{width:56px;height:56px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 12px}
+.login-title{font-family:var(--display);font-size:1.6rem;color:var(--navy)}
+.login-title span{color:var(--blue)}
+.login-sub{font-size:.82rem;color:var(--muted);margin-top:4px}
+.admin-pill{display:inline-block;background:var(--red-bg);color:var(--red);font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:8px;letter-spacing:.06em}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--navy);display:flex;flex-direction:column;z-index:100;border-right:1px solid rgba(255,255,255,.06)}
+.sb-logo{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:11px}
+.sb-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--navy3));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.sb-logo-text{font-family:var(--display);font-size:1.05rem;color:#fff}
+.sb-logo-text span{color:#60a5fa}
+.sb-badge{font-size:.58rem;background:var(--red-bg);color:var(--red);padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:.05em;display:block;margin-top:2px;width:fit-content}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nb{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);color:rgba(255,255,255,.5);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .18s;border:none;background:none;width:100%;text-align:left;font-family:var(--font)}
+.nb:hover{background:rgba(255,255,255,.07);color:#fff}
+.nb.active{background:rgba(26,86,219,.25);color:#93c5fd;border-left:2px solid #3b82f6}
+.nb-icon{font-size:1rem;flex-shrink:0}
+.sb-foot{padding:14px;border-top:1px solid rgba(255,255,255,.07);font-size:.68rem;color:rgba(255,255,255,.2);text-align:center}
+
+/* ── MAIN ── */
+.main{margin-left:240px;padding:28px;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-title{font-size:1.35rem;font-weight:700;color:var(--navy)}
+.page-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+.topbar-btns{display:flex;gap:8px}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:18px;box-shadow:var(--shadow)}
+.stat-icon{font-size:1.5rem;margin-bottom:8px}
+.stat-label{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.stat-val{font-size:1.7rem;font-weight:700;color:var(--navy)}
+
+/* ── CARD ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.card-head{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.9rem;font-weight:600;color:var(--navy)}
+.card-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.search-bar{padding:12px 18px;border-bottom:1px solid var(--border)}
+.search-input{width:100%;padding:.55rem .9rem;font-size:.85rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font);color:var(--text);transition:border-color .18s}
+.search-input:focus{outline:none;border-color:var(--blue)}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 14px;text-align:left;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;background:var(--off);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:13px 14px;font-size:.85rem;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.td-m{color:var(--muted);font-size:.76rem}
+.td-mono{font-family:monospace;font-size:.76rem;color:var(--muted)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;font-size:.67rem;font-weight:600;border-radius:99px;white-space:nowrap}
+.bs{background:var(--green-bg);color:var(--green)}
+.br{background:var(--red-bg);color:var(--red)}
+.bb{background:var(--blue-light);color:var(--blue)}
+.bo{background:var(--gold-bg);color:var(--gold)}
+.bm{background:var(--light);color:var(--muted)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:.45rem .9rem;font-size:.78rem;font-weight:500;border-radius:var(--r);border:1.5px solid transparent;cursor:pointer;font-family:var(--font);transition:all .18s}
+.btn:active{transform:scale(.97)}
+.bn{background:var(--navy);color:#fff}
+.bn:hover{background:var(--navy2)}
+.bbl{background:var(--blue);color:#fff}
+.bbl:hover{background:var(--blue2)}
+.bo2{background:transparent;color:var(--navy);border-color:var(--border)}
+.bo2:hover{border-color:var(--navy)}
+.bd{background:var(--red-bg);color:var(--red);border-color:#fca5a5}
+.bd:hover{background:#fee2e2}
+.bi{padding:.35rem;border-radius:8px;background:var(--off);border:1px solid var(--border);color:var(--text2)}
+.bi:hover{background:var(--light)}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:.78rem;font-weight:500;color:var(--text2);margin-bottom:5px}
+.fc{width:100%;padding:.6rem .85rem;font-size:.85rem;border:1.5px solid var(--border);border-radius:var(--r);font-family:var(--font);color:var(--text);background:var(--white);transition:border-color .18s}
+.fc:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── MODAL ── */
+.modal-ov{position:fixed;inset:0;background:rgba(11,31,58,.5);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-ov.on{display:flex}
+.modal{background:var(--white);border-radius:var(--r2);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow2);animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:.95rem;font-weight:600;color:var(--navy)}
+.modal-body{padding:20px 22px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.modal-close{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted);padding:4px}
+
+/* ── ALERTS ── */
+.alert{padding:10px 14px;border-radius:var(--r);border:1px solid;font-size:.83rem;margin-bottom:14px}
+.alert-s{background:var(--green-bg);border-color:#a7f3d0;color:var(--green)}
+.alert-d{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
+.alert-i{background:var(--blue-light);border-color:#93c5fd;color:var(--blue)}
+
+/* ── AVATAR ── */
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.8rem;flex-shrink:0}
+
+/* ── EMPTY ── */
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.empty-icon{font-size:2rem;margin-bottom:10px}
+
+/* ── AMOUNT ── */
+.amt-p{color:var(--green);font-weight:600}
+.amt-n{color:var(--red);font-weight:600}
+
+/* ── TABS ── */
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+
+/* ── VIREMENT SECTION ── */
+.virement-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.virement-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:20px;box-shadow:var(--shadow)}
+.virement-card h3{font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast-item{background:var(--navy);color:#fff;padding:11px 16px;border-radius:var(--r2);font-size:.83rem;box-shadow:var(--shadow2);display:flex;align-items:center;gap:9px;animation:ti .25s ease;min-width:250px}
+@keyframes ti{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ts{border-left:3px solid #4ade80}
+.td2{border-left:3px solid #f87171}
+.ti2{border-left:3px solid #60a5fa}
+
+@media(max-width:900px){
+  .sidebar{width:200px}.main{margin-left:200px;padding:16px}
+  .stats{grid-template-columns:1fr 1fr}
+  .virement-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .sidebar{position:fixed;left:-240px;transition:left .3s ease;z-index:200}
+  .sidebar.open{left:0}
+  .main{margin-left:0;padding:14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .virement-grid{grid-template-columns:1fr}
+  .topbar{flex-wrap:wrap;gap:8px}
+  .topbar-btns{display:flex;gap:6px}
+  .hamburger{display:flex!important}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199}
+  .overlay.on{display:block}
+  .page-title{font-size:1.1rem}
+}
+.hamburger{display:none;background:none;border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:1.1rem;color:var(--navy)}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">🏦</div>
+      <div class="login-title">Elite<span>Banque</span></div>
+      <div class="login-sub">Panel d'administration</div>
+      <div class="admin-pill">ADMIN ONLY</div>
+    </div>
+    <div id="login-alert"></div>
+    <div class="fg">
+      <label class="fl">🔑 Clé d'accès admin</label>
+      <input type="password" class="fc" id="admin-key" placeholder="Entrez la clé secrète..." onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <button class="btn bbl" style="width:100%;justify-content:center;padding:.75rem;font-size:.9rem" onclick="adminLogin()">
+      🔐 Accéder au panel
+    </button>
+  </div>
+</div>
+
+<!-- ══ PANEL ══ -->
+<div id="panel" style="display:none">
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">🏦</div>
+      <div>
+        <div class="sb-logo-text">Elite<span>Banque</span></div>
+        <span class="sb-badge">ADMIN</span>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nb active" id="nav-dashboard" onclick="showTab('dashboard')">
+        <span class="nb-icon">📊</span> Tableau de bord
+      </button>
+      <button class="nb" id="nav-users" onclick="showTab('users')">
+        <span class="nb-icon">👤</span> Utilisateurs
+      </button>
+      <button class="nb" id="nav-virement" onclick="showTab('virement')">
+        <span class="nb-icon">💸</span> Virement
+      </button>
+      <button class="nb" id="nav-transactions" onclick="showTab('transactions')">
+        <span class="nb-icon">📋</span> Transactions
+      </button>
+      <button class="nb" id="nav-notifications" onclick="showTab('notifications')">
+        <span class="nb-icon">🔔</span> Notifications
+      </button>
+    </nav>
+    <div class="sb-foot">EliteBanque Admin v2.0<br>© 2025 EliteBanque</div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="hamburger" onclick="toggleSidebar()">☰</button>
+        <div>
+        <div class="page-title" id="page-title">Tableau de bord</div>
+        <div class="page-sub" id="page-sub">Vue d'ensemble</div>
+        </div>
+      </div>
+      <div class="topbar-btns">
+        <button class="btn bo2" onclick="loadAll()">🔄 Actualiser</button>
+        <button class="btn bd" onclick="adminLogout()">🚪 Déconnexion</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon">👤</div>
+        <div class="stat-label">Clients</div>
+        <div class="stat-val" id="s-users">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">💸</div>
+        <div class="stat-label">Transactions</div>
+        <div class="stat-val" id="s-txns">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Total en circulation</div>
+        <div class="stat-val" id="s-total">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🔔</div>
+        <div class="stat-label">Notifications</div>
+        <div class="stat-val" id="s-notifs">—</div>
+      </div>
+    </div>
+
+    <!-- ══ TAB : DASHBOARD ══ -->
+    <div class="tab-panel on" id="tab-dashboard">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">📊 Aperçu rapide</div>
+            <div class="card-sub">Derniers clients inscrits</div>
+          </div>
+          <button class="btn bbl" onclick="showTab('users')">Voir tous →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client</th><th>Email</th><th>Solde</th><th>IBAN</th><th>Date</th></tr></thead>
+            <tbody id="dash-users-body"><tr><td colspan="5"><div class="empty"><div class="empty-icon">⏳</div>Chargement...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">💸 Dernières transactions</div>
+            <div class="card-sub">Les 5 plus récentes</div>
+          </div>
+          <button class="btn bbl" onclick="showTab('transactions')">Voir toutes →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Libellé</th><th>Montant</th><th>Client</th><th>Date</th></tr></thead>
+            <tbody id="dash-txns-body"><tr><td colspan="5"><div class="empty"><div class="empty-icon">⏳</div>Chargement...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB : USERS ══ -->
+    <div class="tab-panel" id="tab-users">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">👤 Utilisateurs</div>
+            <div class="card-sub">Tous les comptes clients</div>
+          </div>
+          <button class="btn bbl" onclick="openAddUser()">+ Ajouter</button>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" placeholder="🔍 Rechercher par nom, email..." oninput="filterUsers(this.value)">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client</th><th>Email</th><th>Solde</th><th>IBAN</th><th>Tél</th><th>Inscrit le</th><th>Actions</th></tr></thead>
+            <tbody id="users-body"><tr><td colspan="7"><div class="empty"><div class="empty-icon">⏳</div>Chargement...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB : VIREMENT ══ -->
+    <div class="tab-panel" id="tab-virement">
+      <div class="virement-grid">
+        <div class="virement-card">
+          <h3>💸 Envoyer un virement à un client</h3>
+          <div id="virement-alert"></div>
+          <div class="fg">
+            <label class="fl">Client destinataire</label>
+            <select class="fc" id="v-user">
+              <option value="">Choisir un client...</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Montant (€)</label>
+            <input type="number" class="fc" id="v-amount" placeholder="0.00" min="1" step="0.01">
+          </div>
+          <div class="fg">
+            <label class="fl">Nom de l'expéditeur</label>
+            <input type="text" class="fc" id="v-sender" placeholder="Ex: Société XYZ, Jean Dupont...">
+          </div>
+          <div class="fg">
+            <label class="fl">Motif</label>
+            <input type="text" class="fc" id="v-reason" placeholder="Virement bancaire, Salaire...">
+          </div>
+          <button class="btn bbl" style="width:100%;justify-content:center;padding:.7rem" onclick="doVirement()">
+            💸 Envoyer le virement
+          </button>
+        </div>
+        <div class="virement-card">
+          <h3>📋 Historique virements admin</h3>
+          <div id="virement-history">
+            <div class="empty" style="padding:20px"><div class="empty-icon">💸</div>Chargez les données</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB : TRANSACTIONS ══ -->
+    <div class="tab-panel" id="tab-transactions">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">📋 Transactions</div>
+            <div class="card-sub">Historique complet des opérations</div>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input class="search-input" placeholder="🔍 Rechercher..." oninput="filterTxns(this.value)">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Libellé</th><th>Montant</th><th>Client</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="txns-body"><tr><td colspan="6"><div class="empty"><div class="empty-icon">⏳</div>Chargement...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB : NOTIFICATIONS ══ -->
+    <div class="tab-panel" id="tab-notifications">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🔔 Notifications</div>
+            <div class="card-sub">Gérer les notifications clients</div>
+          </div>
+          <button class="btn bbl" onclick="openAddNotif()">+ Envoyer</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Titre</th><th>Message</th><th>Client</th><th>Statut</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="notifs-body"><tr><td colspan="6"><div class="empty"><div class="empty-icon">⏳</div>Chargement...</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /panel -->
+
+<!-- MODAL EDIT USER -->
+<div class="modal-ov" id="m-edit-user">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">✏️ Modifier le client</div>
+      <button class="modal-close" onclick="closeM('m-edit-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="edit-alert"></div>
+      <input type="hidden" id="edit-id">
+      <div class="fr">
+        <div class="fg"><label class="fl">Prénom</label><input class="fc" id="edit-first"></div>
+        <div class="fg"><label class="fl">Nom</label><input class="fc" id="edit-last"></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fc" id="edit-email"></div>
+      <div class="fg"><label class="fl">💰 Solde (€)</label><input type="number" class="fc" id="edit-balance" step="0.01"></div>
+      <div class="fg"><label class="fl">IBAN</label><input class="fc" id="edit-iban"></div>
+      <div class="fg"><label class="fl">Téléphone</label><input class="fc" id="edit-phone"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn bo2" onclick="closeM('m-edit-user')">Annuler</button>
+      <button class="btn bn" onclick="saveUser()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD USER -->
+<div class="modal-ov" id="m-add-user">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">➕ Ajouter un client</div>
+      <button class="modal-close" onclick="closeM('m-add-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="add-alert"></div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Prénom</label><input class="fc" id="add-first" placeholder="Jean"></div>
+        <div class="fg"><label class="fl">Nom</label><input class="fc" id="add-last" placeholder="Dupont"></div>
+      </div>
+      <div class="fg"><label class="fl">Email</label><input type="email" class="fc" id="add-email" placeholder="jean@email.com"></div>
+      <div class="fg"><label class="fl">Téléphone</label><input class="fc" id="add-phone" placeholder="+33 6 00 00 00 00"></div>
+      <div class="fg"><label class="fl">Mot de passe</label><input type="password" class="fc" id="add-pwd" placeholder="Min. 6 caractères"></div>
+      <div class="fg"><label class="fl">Solde initial (€)</label><input type="number" class="fc" id="add-balance" value="0" step="0.01"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn bo2" onclick="closeM('m-add-user')">Annuler</button>
+      <button class="btn bbl" onclick="addUser()">➕ Créer le compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD NOTIF -->
+<div class="modal-ov" id="m-add-notif">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📤 Envoyer une notification</div>
+      <button class="modal-close" onclick="closeM('m-add-notif')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="notif-alert"></div>
+      <div class="fg">
+        <label class="fl">Destinataire</label>
+        <select class="fc" id="notif-uid"><option value="">Choisir un client...</option></select>
+      </div>
+      <div class="fg"><label class="fl">Titre</label><input class="fc" id="notif-title" placeholder="Ex: Virement reçu"></div>
+      <div class="fg"><label class="fl">Message</label><textarea class="fc" id="notif-body" rows="3" placeholder="Contenu de la notification..."></textarea></div>
+      <div class="fg"><label class="fl">Icône</label><input class="fc" id="notif-icon" value="📢"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn bo2" onclick="closeM('m-add-notif')">Annuler</button>
+      <button class="btn bbl" onclick="sendNotif()">📤 Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRM DELETE -->
+<div class="modal-ov" id="m-confirm">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <div class="modal-title">⚠️ Confirmer la suppression</div>
+      <button class="modal-close" onclick="closeM('m-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-txt" style="font-size:.875rem;color:var(--text2);line-height:1.6"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn bo2" onclick="closeM('m-confirm')">Annuler</button>
+      <button class="btn bd" id="confirm-ok">🗑️ Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const SB_URL = 'https://groyutruhbvrrfcfddrt.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdyb3l1dHJ1aGJ2cnJmY2ZkZHJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3MDUyMDUsImV4cCI6MjA4ODI4MTIwNX0.QUdrKWugAToMCgMdrNvZ9Az12rYRik6_Ssst8AlZj6g'; // ← Remplacer par la clé anon de Supabase Settings → API
+const ADMIN_KEY = 'elitebanque_admin_2025'; // ← change cette clé !
+
+// ══════════════════════════════════════════
+// SUPABASE FETCH
+// ══════════════════════════════════════════
+async function sbFetch(path, method='GET', body=null) {
+  const h = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json'
+  };
+  if(method==='POST'||method==='PATCH') h['Prefer'] = 'return=representation';
+  const opts = {method, headers:h};
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(SB_URL + '/rest/v1/' + path, opts);
+  if(!res.ok) { const e = await res.text(); throw new Error(e); }
+  const t = await res.text();
+  return t ? JSON.parse(t) : null;
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function adminLogin() {
+  const k = document.getElementById('admin-key').value;
+  if(k === ADMIN_KEY) {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    loadAll();
+  } else {
+    document.getElementById('login-alert').innerHTML = '<div class="alert alert-d">❌ Clé incorrecte. Accès refusé.</div>';
+  }
+}
+function adminLogout() {
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('admin-key').value = '';
+  document.getElementById('login-alert').innerHTML = '';
+}
+
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+let allUsers=[], allTxns=[], allNotifs=[];
+
+async function loadAll() {
+  try {
+    toast('Chargement des données...', 'ti2');
+    const [u, t, n] = await Promise.all([
+      sbFetch('users?order=created_at.desc'),
+      sbFetch('transactions?order=created_at.desc&limit=500'),
+      sbFetch('notifications?order=created_at.desc&limit=300')
+    ]);
+    allUsers = u||[]; allTxns = t||[]; allNotifs = n||[];
+    renderStats();
+    renderDashboard();
+    renderUsers(allUsers);
+    renderTxns(allTxns);
+    renderNotifs(allNotifs);
+    fillUserSelects();
+    renderVirementHistory();
+    toast('Données chargées ✓', 'ts');
+  } catch(e) {
+    toast('Erreur connexion Supabase. Vérifiez la clé API dans le fichier.', 'td2');
+  }
+}
+
+// ══════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════
+function renderStats() {
+  document.getElementById('s-users').textContent = allUsers.length;
+  document.getElementById('s-txns').textContent = allTxns.length;
+  document.getElementById('s-notifs').textContent = allNotifs.length;
+  const total = allUsers.reduce((s,u)=>s+parseFloat(u.balance||0), 0);
+  document.getElementById('s-total').textContent = total.toLocaleString('fr-FR',{minimumFractionDigits:2}) + ' €';
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard() {
+  // Last 5 users
+  const ub = document.getElementById('dash-users-body');
+  const last5users = allUsers.slice(0,5);
+  if(!last5users.length) { ub.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">👤</div>Aucun client</div></td></tr>'; }
+  else {
+    ub.innerHTML = last5users.map(u=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar">${((u.first_name||'?')[0]+(u.last_name||'?')[0]).toUpperCase()}</div>
+        <span style="font-weight:500">${u.first_name} ${u.last_name}</span>
+      </div></td>
+      <td class="td-m">${u.email}</td>
+      <td class="${parseFloat(u.balance||0)>=0?'amt-p':'amt-n'}">${parseFloat(u.balance||0).toLocaleString('fr-FR',{minimumFractionDigits:2})} €</td>
+      <td class="td-mono">${u.iban||'—'}</td>
+      <td class="td-m">${new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
+    </tr>`).join('');
+  }
+
+  // Last 5 transactions
+  const tb = document.getElementById('dash-txns-body');
+  const last5txns = allTxns.slice(0,5);
+  if(!last5txns.length) { tb.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">💸</div>Aucune transaction</div></td></tr>'; }
+  else {
+    tb.innerHTML = last5txns.map(t=>{
+      const u = allUsers.find(u=>u.id===t.user_id);
+      return `<tr>
+        <td><span class="badge ${t.type==='credit'?'bs':'br'}">${t.type==='credit'?'↓ Crédit':'↑ Débit'}</span></td>
+        <td style="font-weight:500">${t.label||'—'}</td>
+        <td class="${parseFloat(t.amount||0)>=0?'amt-p':'amt-n'}">${parseFloat(t.amount||0).toLocaleString('fr-FR',{minimumFractionDigits:2})} €</td>
+        <td class="td-m">${u?u.first_name+' '+u.last_name:'—'}</td>
+        <td class="td-m">${t.date||new Date(t.created_at).toLocaleDateString('fr-FR')}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════
+// USERS
+// ══════════════════════════════════════════
+function renderUsers(users) {
+  const b = document.getElementById('users-body');
+  if(!users.length) { b.innerHTML='<tr><td colspan="7"><div class="empty"><div class="empty-icon">👤</div>Aucun utilisateur</div></td></tr>'; return; }
+  b.innerHTML = users.map(u=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:9px">
+      <div class="avatar">${((u.first_name||'?')[0]+(u.last_name||'?')[0]).toUpperCase()}</div>
+      <div><div style="font-weight:600">${u.first_name} ${u.last_name}</div></div>
+    </div></td>
+    <td class="td-m">${u.email}</td>
+    <td class="${parseFloat(u.balance||0)>=0?'amt-p':'amt-n'}">${parseFloat(u.balance||0).toLocaleString('fr-FR',{minimumFractionDigits:2})} €</td>
+    <td class="td-mono">${u.iban||'—'}</td>
+    <td class="td-m">${u.phone||'—'}</td>
+    <td class="td-m">${new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
+    <td><div style="display:flex;gap:5px">
+      <button class="btn bi" onclick="openEdit('${u.id}')" title="Modifier">✏️</button>
+      <button class="btn bi bd" onclick="confirmDel('users','${u.id}','${u.first_name} ${u.last_name}')" title="Supprimer">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function filterUsers(q) {
+  renderUsers(allUsers.filter(u=>(u.first_name+' '+u.last_name+u.email).toLowerCase().includes(q.toLowerCase())));
+}
+
+function openEdit(id) {
+  const u = allUsers.find(u=>u.id===id); if(!u) return;
+  document.getElementById('edit-id').value = u.id;
+  document.getElementById('edit-first').value = u.first_name;
+  document.getElementById('edit-last').value = u.last_name;
+  document.getElementById('edit-email').value = u.email;
+  document.getElementById('edit-balance').value = u.balance||0;
+  document.getElementById('edit-iban').value = u.iban||'';
+  document.getElementById('edit-phone').value = u.phone||'';
+  document.getElementById('edit-alert').innerHTML = '';
+  openM('m-edit-user');
+}
+
+async function saveUser() {
+  const id = document.getElementById('edit-id').value;
+  const al = document.getElementById('edit-alert');
+  const data = {
+    first_name: document.getElementById('edit-first').value.trim(),
+    last_name: document.getElementById('edit-last').value.trim(),
+    email: document.getElementById('edit-email').value.trim(),
+    balance: parseFloat(document.getElementById('edit-balance').value),
+    iban: document.getElementById('edit-iban').value.trim(),
+    phone: document.getElementById('edit-phone').value.trim()
+  };
+  al.innerHTML = '<div class="alert alert-i">Enregistrement...</div>';
+  try {
+    await sbFetch('users?id=eq.'+id, 'PATCH', data);
+    closeM('m-edit-user'); toast('Mis à jour ✓', 'ts'); await loadAll();
+  } catch(e) { al.innerHTML = '<div class="alert alert-d">Erreur : '+e.message+'</div>'; }
+}
+
+function openAddUser() {
+  ['add-first','add-last','add-email','add-phone','add-pwd'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('add-balance').value = '0';
+  document.getElementById('add-alert').innerHTML = '';
+  openM('m-add-user');
+}
+
+async function addUser() {
+  const al = document.getElementById('add-alert');
+  const first = document.getElementById('add-first').value.trim();
+  const last = document.getElementById('add-last').value.trim();
+  const email = document.getElementById('add-email').value.trim();
+  const phone = document.getElementById('add-phone').value.trim();
+  const pwd = document.getElementById('add-pwd').value;
+  const balance = parseFloat(document.getElementById('add-balance').value||0);
+  if(!first||!last||!email||!pwd) { al.innerHTML='<div class="alert alert-d">Tous les champs obligatoires.</div>'; return; }
+  const num = Math.floor(Math.random()*9e14).toString().padStart(15,'0');
+  const iban = 'FR76 3000 6000 '+num.slice(0,4)+' '+num.slice(4,8)+' '+num.slice(8,12)+' '+num.slice(12,14)+'0';
+  al.innerHTML = '<div class="alert alert-i">Création en cours...</div>';
+  try {
+    await sbFetch('users', 'POST', {first_name:first,last_name:last,email,phone,password:pwd,balance,iban});
+    closeM('m-add-user'); toast('Compte créé ✓', 'ts'); await loadAll();
+  } catch(e) { al.innerHTML = '<div class="alert alert-d">Erreur : '+e.message+'</div>'; }
+}
+
+// ══════════════════════════════════════════
+// VIREMENT ADMIN → CLIENT
+// ══════════════════════════════════════════
+function fillUserSelects() {
+  const opts = '<option value="">Choisir un client...</option>' +
+    allUsers.map(u=>`<option value="${u.id}">${u.first_name} ${u.last_name} — ${parseFloat(u.balance||0).toLocaleString('fr-FR',{minimumFractionDigits:2})} € (${u.email})</option>`).join('');
+  document.getElementById('v-user').innerHTML = opts;
+  document.getElementById('notif-uid').innerHTML = opts;
+}
+
+async function doVirement() {
+  const al = document.getElementById('virement-alert');
+  const userId = document.getElementById('v-user').value;
+  const amount = parseFloat(document.getElementById('v-amount').value);
+  const sender = document.getElementById('v-sender').value.trim();
+  const reason = document.getElementById('v-reason').value.trim() || 'Virement bancaire';
+
+  if(!userId) { al.innerHTML='<div class="alert alert-d">Choisissez un client.</div>'; return; }
+  if(!amount||amount<=0) { al.innerHTML='<div class="alert alert-d">Montant invalide.</div>'; return; }
+  if(!sender) { al.innerHTML='<div class="alert alert-d">Nom de l\'expéditeur requis.</div>'; return; }
+
+  const user = allUsers.find(u=>u.id===userId);
+  if(!user) return;
+
+  al.innerHTML = '<div class="alert alert-i">⏳ Traitement du virement...</div>';
+
+  try {
+    const newBalance = parseFloat(user.balance||0) + amount;
+    const now = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+    // Mettre à jour le solde
+    await sbFetch('users?id=eq.'+userId, 'PATCH', {balance: newBalance});
+
+    // Ajouter transaction
+    await sbFetch('transactions', 'POST', {
+      user_id: userId,
+      type: 'credit',
+      label: 'Virement reçu de ' + sender,
+      amount: amount,
+      date: now
+    });
+
+    // Ajouter notification
+    await sbFetch('notifications', 'POST', {
+      user_id: userId,
+      icon: '💸',
+      title: 'Virement reçu',
+      body: 'Vous avez reçu ' + amount.toLocaleString('fr-FR',{minimumFractionDigits:2}) + ' € de ' + sender + ' — Motif : ' + reason,
+      time: now,
+      read: false
+    });
+
+    al.innerHTML = '<div class="alert alert-s">✅ Virement de '+amount.toLocaleString('fr-FR',{minimumFractionDigits:2})+' € envoyé à '+user.first_name+' '+user.last_name+' !</div>';
+    document.getElementById('v-amount').value = '';
+    document.getElementById('v-sender').value = '';
+    document.getElementById('v-reason').value = '';
+    toast('Virement envoyé ✓', 'ts');
+    await loadAll();
+  } catch(e) {
+    al.innerHTML = '<div class="alert alert-d">Erreur : '+e.message+'</div>';
+  }
+}
+
+function renderVirementHistory() {
+  const hist = document.getElementById('virement-history');
+  const virements = allTxns.filter(t=>t.type==='credit').slice(0,8);
+  if(!virements.length) { hist.innerHTML='<div class="empty" style="padding:20px"><div class="empty-icon">💸</div>Aucun virement</div>'; return; }
+  hist.innerHTML = virements.map(t=>{
+    const u = allUsers.find(u=>u.id===t.user_id);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--light);font-size:.83rem">
+      <div>
+        <div style="font-weight:500">${u?u.first_name+' '+u.last_name:'—'}</div>
+        <div class="td-m">${t.label||'—'}</div>
+      </div>
+      <div class="amt-p">+${parseFloat(t.amount).toLocaleString('fr-FR',{minimumFractionDigits:2})} €</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// TRANSACTIONS
+// ══════════════════════════════════════════
+function renderTxns(txns) {
+  const b = document.getElementById('txns-body');
+  if(!txns.length) { b.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">💸</div>Aucune transaction</div></td></tr>'; return; }
+  b.innerHTML = txns.map(t=>{
+    const u = allUsers.find(u=>u.id===t.user_id);
+    return `<tr>
+      <td><span class="badge ${t.type==='credit'?'bs':'br'}">${t.type==='credit'?'↓ Crédit':'↑ Débit'}</span></td>
+      <td style="font-weight:500">${t.label||'—'}</td>
+      <td class="${parseFloat(t.amount||0)>=0?'amt-p':'amt-n'}">${parseFloat(t.amount||0).toLocaleString('fr-FR',{minimumFractionDigits:2})} €</td>
+      <td class="td-m">${u?u.first_name+' '+u.last_name:'—'}</td>
+      <td class="td-m">${t.date||new Date(t.created_at).toLocaleDateString('fr-FR')}</td>
+      <td><button class="btn bi bd" onclick="confirmDel('transactions','${t.id}','cette transaction')" title="Supprimer">🗑️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTxns(q) {
+  renderTxns(allTxns.filter(t=>(t.label||'').toLowerCase().includes(q.toLowerCase())));
+}
+
+// ══════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════
+function renderNotifs(notifs) {
+  const b = document.getElementById('notifs-body');
+  if(!notifs.length) { b.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">🔔</div>Aucune notification</div></td></tr>'; return; }
+  b.innerHTML = notifs.map(n=>{
+    const u = allUsers.find(u=>u.id===n.user_id);
+    return `<tr>
+      <td style="font-weight:600">${n.icon||''} ${n.title||'—'}</td>
+      <td class="td-m" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.body||'—'}</td>
+      <td class="td-m">${u?u.first_name+' '+u.last_name:'—'}</td>
+      <td><span class="badge ${n.read?'bo':'bb'}">${n.read?'✓ Lu':'● Non lu'}</span></td>
+      <td class="td-m">${n.time||new Date(n.created_at).toLocaleDateString('fr-FR')}</td>
+      <td><button class="btn bi bd" onclick="confirmDel('notifications','${n.id}','cette notification')" title="Supprimer">🗑️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openAddNotif() {
+  document.getElementById('notif-title').value = '';
+  document.getElementById('notif-body').value = '';
+  document.getElementById('notif-icon').value = '📢';
+  document.getElementById('notif-alert').innerHTML = '';
+  openM('m-add-notif');
+}
+
+async function sendNotif() {
+  const al = document.getElementById('notif-alert');
+  const uid = document.getElementById('notif-uid').value;
+  const title = document.getElementById('notif-title').value.trim();
+  const body = document.getElementById('notif-body').value.trim();
+  const icon = document.getElementById('notif-icon').value.trim();
+  if(!uid||!title||!body) { al.innerHTML='<div class="alert alert-d">Tous les champs sont requis.</div>'; return; }
+  al.innerHTML = '<div class="alert alert-i">Envoi...</div>';
+  try {
+    await sbFetch('notifications', 'POST', {
+      user_id:uid, title, body, icon,
+      time: new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+      read: false
+    });
+    closeM('m-add-notif'); toast('Notification envoyée ✓', 'ts'); await loadAll();
+  } catch(e) { al.innerHTML = '<div class="alert alert-d">Erreur : '+e.message+'</div>'; }
+}
+
+// ══════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════
+function confirmDel(table, id, name) {
+  document.getElementById('confirm-txt').textContent = 'Voulez-vous vraiment supprimer "'+name+'" ? Cette action est irréversible.';
+  document.getElementById('confirm-ok').onclick = ()=>deleteItem(table,id);
+  openM('m-confirm');
+}
+
+async function deleteItem(table, id) {
+  try {
+    await sbFetch(table+'?id=eq.'+id, 'DELETE');
+    closeM('m-confirm'); toast('Supprimé ✓', 'ts'); await loadAll();
+  } catch(e) { toast('Erreur : '+e.message, 'td2'); }
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+const tabTitles = {
+  dashboard: ['Tableau de bord', 'Vue d\'ensemble de EliteBanque'],
+  users: ['Utilisateurs', 'Gérer les comptes clients'],
+  virement: ['Virement', 'Envoyer de l\'argent à un client'],
+  transactions: ['Transactions', 'Historique des opérations'],
+  notifications: ['Notifications', 'Gérer les notifications clients']
+};
+
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('on');
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('page-title').textContent = tabTitles[name][0];
+  document.getElementById('page-sub').textContent = tabTitles[name][1];
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openM(id) { document.getElementById(id).classList.add('on'); }
+function closeM(id) { document.getElementById(id).classList.remove('on'); }
+document.addEventListener('click', e=>{ if(e.target.classList.contains('modal-ov')) e.target.classList.remove('on'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.modal-ov.on').forEach(m=>m.classList.remove('on')); });
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg, cls='ti2', dur=3000) {
+  const a = document.getElementById('toast');
+  const t = document.createElement('div');
+  t.className = 'toast-item ' + cls;
+  t.innerHTML = '<span>'+msg+'</span>';
+  a.appendChild(t);
+  setTimeout(()=>t.remove(), dur);
+}
+function toggleSidebar(){
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('on');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('on');
+}
+// Auto-close sidebar on nav click (mobile)
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{
+  if(window.innerWidth<=700) closeSidebar();
+}));
+</script>
+</body>
+</html>

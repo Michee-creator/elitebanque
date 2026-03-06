@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EliteBanque — Banque en ligne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0b1f3a;--navy2:#142d52;--navy3:#1e3f6f;
+  --blue:#1a56db;--blue2:#2563eb;--blue-light:#dbeafe;
+  --white:#ffffff;--off:#f8fafc;--light:#f1f5f9;
+  --border:#e2e8f0;--muted:#94a3b8;
+  --text:#0f172a;--text2:#64748b;
+  --green:#15803d;--green-bg:#dcfce7;
+  --red:#dc2626;--red-bg:#fee2e2;
+  --gold:#d97706;--gold-bg:#fef3c7;
+  --font:'DM Sans',sans-serif;
+  --display:'DM Serif Display',serif;
+  --r:10px;--r2:16px;--r3:24px;
+  --shadow:0 1px 8px rgba(11,31,58,.08);
+  --shadow2:0 4px 24px rgba(11,31,58,.13);
+  --trans:180ms ease;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--text);background:var(--off);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:var(--font);border:none;background:none}
+input,select,textarea{font-family:var(--font)}
+ul{list-style:none}
+img{display:block;max-width:100%}
+
+/* ── APP SHELL ── */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;min-height:100vh;padding-bottom:calc(68px + var(--safe-bottom))}
+.screen.no-nav{padding-bottom:0}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity .5s ease,visibility .5s ease;
+}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.splash-logo{font-family:var(--display);font-size:2.5rem;color:#fff;letter-spacing:.02em}
+.splash-logo span{color:#60a5fa}
+.splash-sub{color:rgba(255,255,255,.5);font-size:.85rem;margin-top:8px;letter-spacing:.1em;text-transform:uppercase}
+.splash-bar{width:160px;height:2px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:40px;overflow:hidden}
+.splash-fill{height:100%;background:#60a5fa;border-radius:99px;animation:splashLoad 1.6s ease forwards}
+@keyframes splashLoad{from{width:0}to{width:100%}}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(248,250,252,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.topbar-title{font-size:1rem;font-weight:600;color:var(--navy)}
+.topbar-back{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--light);display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:1rem;transition:background var(--trans);
+}
+.topbar-back:active{background:var(--border)}
+.topbar-action{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--light);display:flex;align-items:center;justify-content:center;
+  color:var(--navy);position:relative;font-size:1rem;
+}
+.notif-dot{
+  position:absolute;top:6px;right:6px;
+  width:7px;height:7px;background:#ef4444;
+  border-radius:50%;border:2px solid var(--off);
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--white);border-top:1px solid var(--border);
+  display:none;align-items:stretch;
+  padding-bottom:var(--safe-bottom);
+  box-shadow:0 -2px 16px rgba(11,31,58,.07);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;padding:10px 0 12px;
+  color:var(--muted);font-size:.62rem;font-weight:500;
+  transition:color var(--trans);letter-spacing:.02em;
+}
+.nav-item.active{color:var(--blue)}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--blue);opacity:0;transition:opacity var(--trans);margin-top:-2px}
+.nav-item.active .nav-dot{opacity:1}
+
+/* ── SCROLL ── */
+.scroll-content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.page-pad{padding:20px 16px}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:.75rem 1.5rem;font-size:.9rem;font-weight:500;
+  border-radius:var(--r);transition:all var(--trans);
+  border:1.5px solid transparent;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--navy);color:var(--white)}
+.btn-primary:hover{background:var(--navy2)}
+.btn-blue{background:var(--blue);color:var(--white)}
+.btn-blue:hover{background:var(--blue2)}
+.btn-outline{background:transparent;color:var(--navy);border-color:var(--border)}
+.btn-ghost{background:transparent;color:var(--text2)}
+.btn-block{width:100%}
+.btn-sm{padding:.5rem 1rem;font-size:.8rem}
+.btn-lg{padding:1rem 2rem;font-size:1rem;font-weight:600}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--shadow);overflow:hidden}
+.card-body{padding:18px}
+
+/* ── FORM ── */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:.8rem;font-weight:500;color:var(--text2);margin-bottom:6px}
+.form-control{
+  width:100%;padding:.8rem 1rem;font-size:.9rem;
+  color:var(--text);background:var(--white);
+  border:1.5px solid var(--border);border-radius:var(--r);
+  transition:border-color var(--trans),box-shadow var(--trans);
+  appearance:none;-webkit-appearance:none;
+}
+.form-control:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.12)}
+.form-control::placeholder{color:var(--muted)}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:.9rem}
+.input-icon~.form-control{padding-left:40px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;font-size:.68rem;font-weight:600;border-radius:99px;white-space:nowrap}
+.badge-success{background:var(--green-bg);color:var(--green)}
+.badge-danger{background:var(--red-bg);color:var(--red)}
+.badge-warning{background:var(--gold-bg);color:var(--gold)}
+.badge-info{background:var(--blue-light);color:var(--blue)}
+.badge-muted{background:var(--light);color:var(--muted)}
+
+/* ── TOAST ── */
+#toast-area{
+  position:fixed;bottom:calc(76px + var(--safe-bottom) + 12px);
+  left:12px;right:12px;z-index:9999;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none;
+}
+.toast{
+  background:var(--navy);color:#fff;border-radius:var(--r);
+  padding:12px 16px;font-size:.85rem;font-weight:500;
+  box-shadow:var(--shadow2);display:flex;align-items:center;gap:10px;
+  animation:toastIn .25s ease forwards;pointer-events:auto;
+}
+.toast.out{animation:toastOut .25s ease forwards}
+.toast-success{background:#15803d}
+.toast-error{background:#dc2626}
+.toast-info{background:var(--navy2)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(8px)}}
+
+/* ── MODALS ── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(11,31,58,.5);
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;visibility:hidden;transition:all .2s ease;
+}
+.modal-overlay.active{opacity:1;visibility:visible}
+.modal{
+  background:var(--white);border-radius:var(--r3) var(--r3) 0 0;
+  width:100%;max-height:90vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .25s cubic-bezier(.32,.72,0,1);
+  padding:20px 16px calc(20px + var(--safe-bottom));
+}
+.modal-overlay.active .modal{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 20px}
+.modal-title{font-size:1.1rem;font-weight:600;color:var(--navy);margin-bottom:18px}
+
+/* ══════════════════════════
+   LANDING
+══════════════════════════ */
+#screen-landing{
+  background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;text-align:center;padding:40px 24px;
+}
+.landing-logo{font-family:var(--display);font-size:3rem;color:#fff;letter-spacing:.02em}
+.landing-logo span{color:#60a5fa}
+.landing-tagline{color:rgba(255,255,255,.6);font-size:.9rem;margin-top:10px;line-height:1.6;max-width:280px}
+.landing-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  border-radius:99px;padding:5px 14px;font-size:.75rem;color:rgba(255,255,255,.7);
+  margin-bottom:24px;
+}
+.landing-actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;margin-top:48px}
+.landing-actions .btn-white{background:#fff;color:var(--navy);border-radius:var(--r);padding:1rem;font-size:.95rem;font-weight:600;width:100%;transition:all var(--trans)}
+.landing-actions .btn-white:active{background:var(--light)}
+.landing-actions .btn-outline-white{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.25);border-radius:var(--r);padding:1rem;font-size:.95rem;font-weight:500;width:100%;transition:all var(--trans)}
+.landing-actions .btn-outline-white:active{background:rgba(255,255,255,.06)}
+.landing-features{display:flex;gap:24px;margin-top:40px;color:rgba(255,255,255,.5);font-size:.78rem}
+.landing-feature{display:flex;align-items:center;gap:6px}
+
+/* ══════════════════════════
+   INSCRIPTION / LOGIN
+══════════════════════════ */
+#screen-register, #screen-login{background:var(--off)}
+.auth-header{
+  background:var(--navy);padding:40px 20px 30px;
+  text-align:center;
+}
+.auth-header h1{font-family:var(--display);font-size:1.8rem;color:#fff}
+.auth-header p{color:rgba(255,255,255,.55);font-size:.85rem;margin-top:6px}
+.auth-body{padding:24px 16px}
+
+/* Photo upload */
+.photo-upload{
+  border:2px dashed var(--border);border-radius:var(--r2);
+  padding:24px;text-align:center;cursor:pointer;
+  transition:all var(--trans);background:var(--white);
+}
+.photo-upload:active,.photo-upload.has-file{border-color:var(--blue);background:var(--blue-light)}
+.photo-upload input{display:none}
+.photo-upload-icon{font-size:2.2rem;margin-bottom:8px}
+.photo-upload-text{font-size:.85rem;color:var(--text2);font-weight:500}
+.photo-upload-sub{font-size:.75rem;color:var(--muted);margin-top:4px}
+.photo-preview{
+  width:100%;height:160px;object-fit:cover;
+  border-radius:var(--r);display:none;
+}
+
+/* ══════════════════════════
+   ATTENTE VALIDATION
+══════════════════════════ */
+#screen-pending{
+  background:var(--navy);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 24px;
+}
+.pending-icon{font-size:4rem;margin-bottom:20px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pending-title{font-family:var(--display);font-size:1.8rem;color:#fff;margin-bottom:12px}
+.pending-text{color:rgba(255,255,255,.6);font-size:.9rem;line-height:1.7;max-width:280px}
+.pending-steps{display:flex;flex-direction:column;gap:12px;margin-top:32px;width:100%;max-width:320px}
+.pending-step{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(255,255,255,.07);border-radius:var(--r);padding:14px;text-align:left;
+}
+.pending-step-num{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(96,165,250,.2);color:#60a5fa;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;flex-shrink:0;
+}
+.pending-step-text{font-size:.82rem;color:rgba(255,255,255,.65)}
+
+/* ══════════════════════════
+   DASHBOARD
+══════════════════════════ */
+#screen-dashboard{background:var(--off)}
+.dash-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  padding:24px 16px 40px;position:relative;overflow:hidden;
+}
+.dash-hero::after{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.dash-hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.dash-greeting{color:rgba(255,255,255,.65);font-size:.85rem}
+.dash-name{color:#fff;font-size:1.1rem;font-weight:600;margin-top:2px}
+.dash-avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:1.1rem;font-weight:600;
+}
+.dash-balance-label{color:rgba(255,255,255,.55);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.dash-balance{color:#fff;font-family:var(--display);font-size:2.6rem;margin:6px 0 4px;letter-spacing:-.01em}
+.dash-balance-eur{font-size:1.4rem;opacity:.7;margin-right:4px}
+.dash-iban{color:rgba(255,255,255,.35);font-size:.72rem;margin-top:4px;letter-spacing:.04em}
+.dash-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:28px}
+.dash-action-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:rgba(255,255,255,.08);border-radius:var(--r);padding:14px 8px;
+  color:#fff;font-size:.7rem;font-weight:500;transition:background var(--trans);
+  border:1px solid rgba(255,255,255,.07);
+}
+.dash-action-btn:active{background:rgba(255,255,255,.14)}
+.dash-action-btn-icon{font-size:1.3rem}
+
+/* Quick stats */
+.dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r2);padding:16px}
+.stat-label{font-size:.75rem;color:var(--muted);font-weight:500;margin-bottom:6px}
+.stat-val{font-size:1.3rem;font-weight:700;color:var(--navy)}
+.stat-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.stat-positive{color:var(--green)}
+.stat-negative{color:var(--red)}
+
+/* Transactions */
+.section-title{font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:14px}
+.txn-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--light);
+}
+.txn-item:last-child{border-bottom:none}
+.txn-icon{
+  width:40px;height:40px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+}
+.txn-info{flex:1;min-width:0}
+.txn-label{font-size:.875rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-date{font-size:.73rem;color:var(--muted);margin-top:2px}
+.txn-amount{font-size:.9rem;font-weight:600;flex-shrink:0}
+.txn-credit{color:var(--green)}
+.txn-debit{color:var(--red)}
+
+/* ══════════════════════════
+   VIREMENT REÇU (admin view)
+══════════════════════════ */
+.send-form{padding:20px 16px}
+.amount-display{
+  background:linear-gradient(135deg,var(--navy),var(--navy3));
+  border-radius:var(--r2);padding:24px;text-align:center;margin-bottom:20px;
+  color:#fff;
+}
+.amount-display input{
+  font-family:var(--display);font-size:2.8rem;color:#fff;background:transparent;
+  border:none;outline:none;text-align:center;width:100%;
+  caret-color:#60a5fa;
+}
+.amount-display input::placeholder{color:rgba(255,255,255,.3)}
+
+/* ══════════════════════════
+   RETRAIT / VIREMENT SORTANT
+══════════════════════════ */
+.progress-bar-wrap{background:var(--light);border-radius:99px;height:8px;overflow:hidden;margin:16px 0}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:99px;transition:width 3s cubic-bezier(.2,.8,.2,1)}
+
+/* ══════════════════════════
+   BLOCKED / SERVICE CLIENT
+══════════════════════════ */
+#screen-blocked{
+  background:var(--off);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  min-height:100vh;padding:40px 24px;
+}
+.blocked-icon{font-size:4rem;margin-bottom:20px}
+.blocked-title{font-family:var(--display);font-size:1.6rem;color:var(--navy);margin-bottom:12px}
+.blocked-text{color:var(--text2);font-size:.9rem;line-height:1.7;max-width:300px;margin-bottom:28px}
+.service-contact{
+  background:var(--white);border:1px solid var(--border);border-radius:var(--r2);
+  padding:20px;width:100%;max-width:340px;text-align:left;
+}
+.service-contact-title{font-weight:600;color:var(--navy);font-size:.9rem;margin-bottom:14px}
+.service-contact-item{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--text2);padding:8px 0;border-bottom:1px solid var(--light)}
+.service-contact-item:last-child{border-bottom:none}
+.service-contact-icon{font-size:1.1rem}
+
+/* ══════════════════════════
+   NOTIFICATIONS
+══════════════════════════ */
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid var(--light)}
+.notif-item:last-child{border-bottom:none}
+.notif-icon2{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.notif-title{font-weight:600;font-size:.875rem;color:var(--text)}
+.notif-body{font-size:.78rem;color:var(--text2);margin-top:2px;line-height:1.4}
+.notif-time{font-size:.7rem;color:var(--muted);margin-top:4px}
+.unread-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:5px}
+
+/* ══════════════════════════
+   PROFIL
+══════════════════════════ */
+.profile-hero{background:var(--navy);padding:32px 16px 24px;text-align:center}
+.profile-avatar{
+  width:72px;height:72px;border-radius:50%;
+  background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;font-weight:700;color:#fff;margin:0 auto 12px;
+  border:3px solid rgba(255,255,255,.2);
+}
+.profile-name{font-size:1.2rem;font-weight:600;color:#fff}
+.profile-email{color:rgba(255,255,255,.5);font-size:.82rem;margin-top:4px}
+.profile-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.25);
+  border-radius:99px;padding:4px 12px;font-size:.72rem;color:#86efac;margin-top:10px;
+}
+.profile-menu{background:var(--white);border-radius:var(--r2);overflow:hidden;border:1px solid var(--border)}
+.profile-menu-item{
+  display:flex;align-items:center;gap:12px;padding:15px 16px;
+  border-bottom:1px solid var(--light);color:var(--text);font-size:.875rem;
+  transition:background var(--trans);
+}
+.profile-menu-item:last-child{border-bottom:none}
+.profile-menu-item:active{background:var(--light)}
+.profile-menu-icon{font-size:1.1rem;width:28px;text-align:center;flex-shrink:0}
+.profile-menu-label{flex:1;font-weight:500}
+.profile-menu-value{color:var(--muted);font-size:.8rem}
+.profile-menu-arrow{color:var(--muted);font-size:.8rem}
+
+/* ══════════════════════════
+   STEP INDICATOR
+══════════════════════════ */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step{
+  display:flex;align-items:center;gap:6px;
+  font-size:.75rem;font-weight:500;color:var(--muted);
+}
+.step-num{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:600;color:var(--muted);flex-shrink:0;
+}
+.step.active .step-num{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.active{color:var(--navy)}
+.step.done{color:var(--green)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 6px}
+.step-line.done{background:var(--green)}
+
+/* ══════════════════════════
+   DIVIDER
+══════════════════════════ */
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:.75rem;color:var(--muted);white-space:nowrap}
+
+/* ══════════════════════════
+   LANG TOGGLE
+══════════════════════════ */
+.lang-toggle{
+  display:inline-flex;background:rgba(255,255,255,.1);border-radius:99px;padding:3px;
+  border:1px solid rgba(255,255,255,.15);
+}
+.lang-btn{
+  padding:4px 12px;border-radius:99px;font-size:.72rem;font-weight:500;
+  color:rgba(255,255,255,.5);transition:all var(--trans);
+}
+.lang-btn.active{background:#fff;color:var(--navy)}
+
+/* Utility */
+.text-center{text-align:center}
+.text-muted{color:var(--muted)}
+.text-small{font-size:.8rem}
+.fw-600{font-weight:600}
+.mb-4{margin-bottom:4px}
+.mb-8{margin-bottom:8px}
+.mb-12{margin-bottom:12px}
+.mb-16{margin-bottom:16px}
+.mb-20{margin-bottom:20px}
+.gap-8{gap:8px}
+.flex{display:flex}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-center{display:flex;align-items:center;justify-content:center}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.separator{height:8px;background:var(--light);margin:0 -16px}
+
+/* ── VISA CARD ── */
+.visa-card{
+  width:100%;height:210px;
+  background:linear-gradient(145deg,#0d2347 0%,#0f2d5e 40%,#1a4080 100%);
+  border-radius:20px;padding:24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 12px 40px rgba(11,31,58,.45);
+  position:relative;overflow:hidden;margin:0 auto 20px;
+  color:#fff;
+}
+.visa-card::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.07) 0%,transparent 70%);
+}
+.visa-card::after{
+  content:'';position:absolute;bottom:-100px;left:-60px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(26,86,219,.2) 0%,transparent 70%);
+}
+.visa-card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.visa-chip{width:42px;height:32px;background:linear-gradient(135deg,#d4af37 0%,#f5d060 50%,#c8971e 100%);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.visa-logo{font-size:1.8rem;font-weight:900;font-style:italic;letter-spacing:-.02em;color:#fff;font-family:'Times New Roman',serif;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+.visa-number{font-size:1.1rem;letter-spacing:.22em;font-weight:400;text-align:left;position:relative;z-index:1;padding:8px 0;font-family:monospace;display:flex;align-items:center;gap:8px}
+.visa-num-group{letter-spacing:.18em}
+.visa-dots{letter-spacing:.3em;opacity:.7}
+.visa-toggle-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.6);font-size:.9rem;padding:2px 6px;margin-left:auto}
+.visa-bottom{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1}
+.visa-holder-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.45);margin-bottom:3px}
+.visa-holder-name{font-size:.88rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.visa-expiry-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.45);margin-bottom:3px;text-align:right}
+.visa-expiry{font-size:.88rem;font-weight:600;text-align:right}
+
+/* ── PWD TOGGLE ──*/
+.pwd-wrap{position:relative;display:flex;align-items:center}
+.pwd-wrap .form-control{padding-right:44px;flex:1}
+.pwd-toggle{position:absolute;right:12px;background:none;border:none;cursor:pointer;font-size:1rem;color:var(--muted);padding:4px;line-height:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="landing-badge">🔒 Sécurisé & Certifié</div>
+  <div class="splash-logo">Elite<span>Banque</span></div>
+  <div class="splash-sub">Votre banque en ligne</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-area"></div>
+
+<!-- ══ LANDING ══ -->
+<div id="screen-landing" class="screen no-nav">
+  <div style="margin-bottom:16px">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div>
+  </div>
+  <div class="landing-badge">🔒 <span data-fr="Sécurisé & Certifié" data-en="Secure & Certified" data-de="Sicher & Zertifiziert" data-es="Seguro & Certificado">Sécurisé & Certifié</span></div>
+  <div class="landing-logo">Elite<span>Banque</span></div>
+  <div class="landing-tagline" data-fr="La banque en ligne qui vous fait confiance. Sécurisée, rapide et transparente." data-en="The online bank that trusts you. Secure, fast and transparent." data-de="Die Online-Bank, der Sie vertrauen. Sicher, schnell und transparent." data-es="El banco en línea que confía en usted. Seguro, rápido y transparente.">La banque en ligne qui vous fait confiance. Sécurisée, rapide et transparente.</div>
+  <div class="landing-actions">
+    <button class="btn-white" onclick="showScreen('register')">
+      <span data-fr="Ouvrir un compte" data-en="Open an account" data-de="Konto eröffnen" data-es="Abrir una cuenta">Ouvrir un compte</span>
+    </button>
+    <button class="btn-outline-white" onclick="showScreen('login')">
+      <span data-fr="Se connecter" data-en="Sign in" data-de="Anmelden" data-es="Iniciar sesión">Se connecter</span>
+    </button>
+  </div>
+  <div class="landing-features">
+    <div class="landing-feature">✓ <span data-fr="100% sécurisé" data-en="100% secure" data-de="100% sicher" data-es="100% seguro">100% sécurisé</span></div>
+    <div class="landing-feature">✓ <span data-fr="Gratuit" data-en="Free" data-de="Kostenlos" data-es="Gratis">Gratuit</span></div>
+    <div class="landing-feature">✓ <span data-fr="Rapide" data-en="Fast" data-de="Schnell" data-es="Rápido">Rapide</span></div>
+  </div>
+</div>
+
+<!-- ══ INSCRIPTION ══ -->
+<div id="screen-register" class="screen no-nav">
+  <div class="auth-header">
+    <button class="topbar-back" onclick="showScreen('landing')" style="background:rgba(255,255,255,.1);color:#fff;margin-bottom:16px">←</button>
+    <h1 data-fr="Créer un compte" data-en="Create account" data-de="Konto erstellen" data-es="Crear cuenta">Créer un compte</h1>
+    <p data-fr="Rejoignez la communauté EliteBanque" data-en="Join the EliteBanque community" data-de="Treten Sie der EliteBanque-Community bei" data-es="Únase a la comunidad EliteBanque">Rejoignez la communauté EliteBanque</p>
+  </div>
+  <div class="scroll-content">
+    <div class="auth-body">
+
+      <!-- Steps -->
+      <div class="steps">
+        <div class="step active" id="step1">
+          <div class="step-num">1</div>
+          <span data-fr="Infos" data-en="Info" data-de="Info" data-es="Info">Infos</span>
+        </div>
+        <div class="step-line" id="line12"></div>
+        <div class="step" id="step2">
+          <div class="step-num">2</div>
+          <span data-fr="Identité" data-en="Identity" data-de="Identität" data-es="Identidad">Identité</span>
+        </div>
+        <div class="step-line" id="line23"></div>
+        <div class="step" id="step3">
+          <div class="step-num">3</div>
+          <span data-fr="Photo" data-en="Photo" data-de="Foto" data-es="Foto">Photo</span>
+        </div>
+      </div>
+
+      <!-- STEP 1 : infos personnelles -->
+      <div id="reg-step1">
+        <div class="form-group">
+          <label class="form-label" data-fr="Prénom" data-en="First name" data-de="Vorname" data-es="Nombre">Prénom</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-control" id="reg-first" type="text" placeholder="Jean" data-placeholder-fr="Jean" data-placeholder-en="John">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Nom" data-en="Last name" data-de="Nachname" data-es="Apellido">Nom</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-control" id="reg-last" type="text" placeholder="Dupont" data-placeholder-fr="Dupont" data-placeholder-en="Smith">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input class="form-control" id="reg-email" type="email" placeholder="jean@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Téléphone" data-en="Phone" data-de="Telefon" data-es="Teléfono">Téléphone</label>
+          <div class="input-wrap">
+            <span class="input-icon">📱</span>
+            <input class="form-control" id="reg-phone" type="tel" placeholder="+33 6 00 00 00 00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Mot de passe" data-en="Password" data-de="Passwort" data-es="Contraseña">Mot de passe</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <div class="pwd-wrap">
+              <input class="form-control" id="reg-pwd" type="password" placeholder="••••••••">
+              <button class="pwd-toggle" type="button" onclick="togglePwd('reg-pwd','eye-reg')" tabindex="-1">
+                <span id="eye-reg">👁️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-blue btn-block btn-lg" onclick="regStep2()" style="margin-top:8px">
+          <span data-fr="Continuer" data-en="Continue" data-de="Weiter" data-es="Continuar">Continuer</span> →
+        </button>
+      </div>
+
+      <!-- STEP 2 : pièce d'identité -->
+      <div id="reg-step2" style="display:none">
+        <div class="card card-body mb-16" style="background:var(--blue-light);border-color:#bfdbfe">
+          <div style="font-size:.85rem;color:var(--blue);font-weight:500" data-fr="📋 Pièce d'identité requise" data-en="📋 ID document required" data-de="📋 Ausweisdokument erforderlich" data-es="📋 Documento de identidad requerido">📋 Pièce d'identité requise</div>
+          <div style="font-size:.78rem;color:var(--blue);margin-top:4px" data-fr="Carte nationale, passeport ou titre de séjour en cours de validité" data-en="National ID, passport or residence permit currently valid" data-de="Personalausweis, Reisepass oder gültiger Aufenthaltstitel" data-es="DNI, pasaporte o permiso de residencia vigente">Carte nationale, passeport ou titre de séjour en cours de validité</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Photo de votre pièce d'identité (recto-verso)" data-en="Photo of your ID (front and back)" data-de="Foto Ihres Ausweises (Vorder- und Rückseite)" data-es="Foto de su identificación (anverso y reverso)">Photo de votre pièce d'identité (recto-verso)</label>
+          <label class="photo-upload" id="id-upload-label" for="id-file-input">
+            <div class="photo-upload-icon">🪪</div>
+            <div class="photo-upload-text" data-fr="Appuyez pour prendre en photo" data-en="Tap to take a photo" data-de="Tippen Sie zum Fotografieren" data-es="Toque para tomar una foto">Appuyez pour prendre en photo</div>
+            <div class="photo-upload-sub" data-fr="ou importer depuis votre galerie" data-en="or import from your gallery" data-de="oder aus Galerie importieren" data-es="o importar desde su galería">ou importer depuis votre galerie</div>
+            <input id="id-file-input" type="file" accept="image/*" capture="environment" onchange="handleIdPhoto(this)">
+            <img id="id-preview" class="photo-preview" alt="ID preview">
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-outline btn-block" onclick="regBackTo1()">← <span data-fr="Retour" data-en="Back" data-de="Zurück" data-es="Volver">Retour</span></button>
+          <button class="btn btn-blue btn-block btn-lg" onclick="regStep3()"><span data-fr="Continuer" data-en="Continue" data-de="Weiter" data-es="Continuar">Continuer</span> →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 : selfie -->
+      <div id="reg-step3" style="display:none">
+        <div class="card card-body mb-16" style="background:#f0fdf4;border-color:#bbf7d0">
+          <div style="font-size:.85rem;color:var(--green);font-weight:500" data-fr="🤳 Photo de vous-même" data-en="🤳 Photo of yourself" data-de="🤳 Foto von Ihnen" data-es="🤳 Foto de usted mismo">🤳 Photo de vous-même</div>
+          <div style="font-size:.78rem;color:var(--green);margin-top:4px" data-fr="Prenez une photo claire de votre visage dans un endroit bien éclairé" data-en="Take a clear photo of your face in a well-lit place" data-de="Machen Sie ein klares Foto Ihres Gesichts an einem gut beleuchteten Ort" data-es="Tome una foto clara de su rostro en un lugar bien iluminado">Prenez une photo claire de votre visage dans un endroit bien éclairé</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Votre selfie" data-en="Your selfie" data-de="Ihr Selfie" data-es="Su selfie">Votre selfie</label>
+          <label class="photo-upload" id="selfie-upload-label" for="selfie-file-input">
+            <div class="photo-upload-icon">📸</div>
+            <div class="photo-upload-text" data-fr="Prendre un selfie" data-en="Take a selfie" data-de="Selfie aufnehmen" data-es="Tomar un selfie">Prendre un selfie</div>
+            <div class="photo-upload-sub" data-fr="Caméra frontale recommandée" data-en="Front camera recommended" data-de="Frontkamera empfohlen" data-es="Cámara frontal recomendada">Caméra frontale recommandée</div>
+            <input id="selfie-file-input" type="file" accept="image/*" capture="user" onchange="handleSelfiePhoto(this)">
+            <img id="selfie-preview" class="photo-preview" alt="Selfie preview">
+          </label>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-outline btn-block" onclick="regBackTo2()">← <span data-fr="Retour" data-en="Back" data-de="Zurück" data-es="Volver">Retour</span></button>
+          <button class="btn btn-blue btn-block btn-lg" onclick="submitRegistration()" id="reg-submit-btn">
+            <span data-fr="Créer mon compte" data-en="Create my account" data-de="Mein Konto erstellen" data-es="Crear mi cuenta">Créer mon compte</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"><span class="divider-text" data-fr="Déjà client ?" data-en="Already a customer?" data-de="Bereits Kunde?" data-es="¿Ya es cliente?">Déjà client ?</span></div>
+      <button class="btn btn-outline btn-block" onclick="showScreen('login')">
+        <span data-fr="Se connecter" data-en="Sign in" data-de="Anmelden" data-es="Iniciar sesión">Se connecter</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div id="screen-login" class="screen no-nav">
+  <div class="auth-header">
+    <button class="topbar-back" onclick="showScreen('landing')" style="background:rgba(255,255,255,.1);color:#fff;margin-bottom:16px">←</button>
+    <h1 data-fr="Connexion" data-en="Sign in" data-de="Anmelden" data-es="Iniciar sesión">Connexion</h1>
+    <p data-fr="Bienvenue sur EliteBanque" data-en="Welcome to EliteBanque" data-de="Willkommen bei EliteBanque" data-es="Bienvenido a EliteBanque">Bienvenue sur EliteBanque</p>
+  </div>
+  <div class="scroll-content">
+    <div class="auth-body">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input class="form-control" id="login-email" type="email" placeholder="jean@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-fr="Mot de passe" data-en="Password" data-de="Passwort" data-es="Contraseña">Mot de passe</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <div class="pwd-wrap">
+            <input class="form-control" id="login-pwd" type="password" placeholder="••••••••">
+            <button class="pwd-toggle" type="button" onclick="togglePwd('login-pwd','eye-login')" tabindex="-1">
+              <span id="eye-login">👁️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-blue btn-block btn-lg" onclick="doLogin()" style="margin-top:8px">
+        <span data-fr="Se connecter" data-en="Sign in" data-de="Anmelden" data-es="Iniciar sesión">Se connecter</span>
+      </button>
+      <div class="divider"><span class="divider-text" data-fr="Pas encore de compte ?" data-en="No account yet?" data-de="Noch kein Konto?" data-es="¿Aún no tiene cuenta?">Pas encore de compte ?</span></div>
+      <button class="btn btn-outline btn-block" onclick="showScreen('register')">
+        <span data-fr="Créer un compte" data-en="Create account" data-de="Konto erstellen" data-es="Crear cuenta">Créer un compte</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PENDING ══ -->
+<div id="screen-pending" class="screen no-nav">
+  <div class="pending-icon">⏳</div>
+  <div class="pending-title" data-fr="Demande en cours…" data-en="Request in progress…" data-de="Anfrage läuft…" data-es="Solicitud en curso…">Demande en cours…</div>
+  <div class="pending-text" data-fr="Votre inscription a bien été reçue. Notre équipe vérifie votre identité. Vous recevrez une confirmation sous 24h." data-en="Your registration has been received. Our team is verifying your identity. You will receive a confirmation within 24 hours." data-de="Ihre Registrierung wurde erhalten. Unser Team überprüft Ihre Identität. Sie erhalten innerhalb von 24 Stunden eine Bestätigung." data-es="Su registro ha sido recibido. Nuestro equipo está verificando su identidad. Recibirá una confirmación en 24 horas.">Votre inscription a bien été reçue. Notre équipe vérifie votre identité. Vous recevrez une confirmation sous 24h.</div>
+  <div class="pending-steps">
+    <div class="pending-step">
+      <div class="pending-step-num">✓</div>
+      <div class="pending-step-text" data-fr="Inscription soumise avec succès" data-en="Registration successfully submitted" data-de="Registrierung erfolgreich eingereicht" data-es="Registro enviado con éxito">Inscription soumise avec succès</div>
+    </div>
+    <div class="pending-step">
+      <div class="pending-step-num" style="color:rgba(255,255,255,.4)">2</div>
+      <div class="pending-step-text" data-fr="Vérification d'identité en cours (24h)" data-en="Identity verification in progress (24h)" data-de="Identitätsprüfung läuft (24h)" data-es="Verificación de identidad en curso (24h)">Vérification d'identité en cours (24h)</div>
+    </div>
+    <div class="pending-step">
+      <div class="pending-step-num" style="color:rgba(255,255,255,.4)">3</div>
+      <div class="pending-step-text" data-fr="Accès à votre espace client" data-en="Access to your client area" data-de="Zugang zu Ihrem Kundenbereich" data-es="Acceso a su área de cliente">Accès à votre espace client</div>
+    </div>
+  </div>
+  <div style="margin-top:32px;color:rgba(255,255,255,.4);font-size:.78rem" data-fr="Un email de confirmation vous a été envoyé" data-en="A confirmation email has been sent to you" data-de="Eine Bestätigungs-E-Mail wurde an Sie gesendet" data-es="Se le ha enviado un correo de confirmación">Un email de confirmation vous a été envoyé</div>
+  <button class="btn" style="margin-top:20px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)" onclick="showScreen('login')">
+    <span data-fr="Retour à la connexion" data-en="Back to login" data-de="Zurück zur Anmeldung" data-es="Volver al inicio de sesión">Retour à la connexion</span>
+  </button>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="screen-dashboard" class="screen">
+  <div class="scroll-content">
+    <!-- Hero -->
+    <div class="dash-hero">
+      <div class="dash-hero-top">
+        <div>
+          <div class="dash-greeting" data-fr="Bonjour 👋" data-en="Hello 👋" data-de="Hallo 👋" data-es="Hola 👋">Bonjour 👋</div>
+          <div class="dash-name" id="dash-name">Jean Dupont</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="topbar-action" style="background:rgba(255,255,255,.1);color:#fff" onclick="openNotifModal()">
+            🔔
+            <div class="notif-dot" id="notif-dot"></div>
+          </button>
+          <div class="dash-avatar" id="dash-avatar">J</div>
+        </div>
+      </div>
+      <div class="dash-balance-label" data-fr="Solde disponible" data-en="Available balance" data-de="Verfügbares Guthaben" data-es="Saldo disponible">Solde disponible</div>
+      <div class="dash-balance"><span class="dash-balance-eur">€</span><span id="dash-balance">0,00</span></div>
+      <div class="dash-iban" id="dash-iban">IBAN : FR76 0000 0000 0000</div>
+    </div><!-- /dash-hero -->
+
+    <!-- VISA CARD -->
+    <div style="padding:0 16px;margin-top:-10px;margin-bottom:4px">
+      <div class="visa-card" id="visa-card">
+        <div class="visa-card-top">
+          <div class="visa-chip"></div>
+          <div class="visa-logo">VISA</div>
+        </div>
+        <div class="visa-number">
+          <span class="visa-dots" id="visa-hidden">•••• •••• ••••</span>
+          <span class="visa-num-group" id="visa-last4">••••</span>
+          <button class="visa-toggle-btn" onclick="toggleIban()" id="visa-eye-btn" title="Afficher/Masquer">👁</button>
+        </div>
+        <div class="visa-bottom">
+          <div>
+            <div class="visa-holder-label">Titulaire</div>
+            <div class="visa-holder-name" id="visa-name">—</div>
+          </div>
+          <div>
+            <div class="visa-expiry-label">Expire</div>
+            <div class="visa-expiry">03/28</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-hero" style="padding-top:0;padding-bottom:16px;background:transparent">
+      <div class="dash-actions" style="background:rgba(255,255,255,.08);border-radius:16px;margin:0 16px">
+        <button class="dash-action-btn" onclick="navTo('transfer')">
+          <div class="dash-action-btn-icon">💸</div>
+          <span data-fr="Virer" data-en="Transfer" data-de="Überweisen" data-es="Transferir">Virer</span>
+        </button>
+        <button class="dash-action-btn" onclick="openNotifModal()">
+          <div class="dash-action-btn-icon">🔔</div>
+          <span data-fr="Alertes" data-en="Alerts" data-de="Benachrichtigungen" data-es="Alertas">Alertes</span>
+        </button>
+        <button class="dash-action-btn" onclick="navTo('profile')">
+          <div class="dash-action-btn-icon">👤</div>
+          <span data-fr="Profil" data-en="Profile" data-de="Profil" data-es="Perfil">Profil</span>
+        </button>
+        <button class="dash-action-btn" onclick="doLogout()">
+          <div class="dash-action-btn-icon">🚪</div>
+          <span data-fr="Quitter" data-en="Logout" data-de="Abmelden" data-es="Salir">Quitter</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="page-pad">
+      <!-- Stats -->
+      <div class="dash-stats mb-20">
+        <div class="stat-card">
+          <div class="stat-label" data-fr="Reçu ce mois" data-en="Received this month" data-de="Diesen Monat erhalten" data-es="Recibido este mes">Reçu ce mois</div>
+          <div class="stat-val" id="dash-received">€ 0,00</div>
+          <div class="stat-sub stat-positive">↑ <span data-fr="Virements reçus" data-en="Received transfers" data-de="Erhaltene Überweisungen" data-es="Transferencias recibidas">Virements reçus</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" data-fr="Statut compte" data-en="Account status" data-de="Kontostatus" data-es="Estado de cuenta">Statut compte</div>
+          <div class="stat-val" style="font-size:1rem">
+            <span class="badge badge-success" data-fr="✓ Vérifié" data-en="✓ Verified" data-de="✓ Verifiziert" data-es="✓ Verificado">✓ Vérifié</span>
+          </div>
+          <div class="stat-sub" data-fr="Compte actif" data-en="Active account" data-de="Aktives Konto" data-es="Cuenta activa">Compte actif</div>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div class="section-title" data-fr="Transactions récentes" data-en="Recent transactions" data-de="Letzte Transaktionen" data-es="Transacciones recientes">Transactions récentes</div>
+      <div class="card">
+        <div class="card-body" id="txn-list">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:.85rem" data-fr="Aucune transaction" data-en="No transactions" data-de="Keine Transaktionen" data-es="Sin transacciones">Aucune transaction</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ══ VIREMENT INTERNE (entre clients EliteBanque) ══ -->
+<div id="screen-transfer" class="screen no-nav">
+  <div class="topbar">
+    <button class="topbar-back" onclick="navTo('dashboard')">←</button>
+    <span class="topbar-title" data-fr="Virement EliteBanque" data-en="EliteBanque Transfer" data-de="EliteBanque Überweisung" data-es="Transferencia EliteBanque">Virement EliteBanque</span>
+    <div style="width:34px"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="page-pad">
+      <!-- Choix type de virement -->
+      <div style="display:flex;gap:10px;margin-bottom:20px">
+        <button id="tab-internal" class="btn btn-blue" style="flex:1" onclick="switchTransferTab('internal')">
+          🏦 Entre clients
+        </button>
+        <button id="tab-external" class="btn btn-outline" style="flex:1" onclick="switchTransferTab('external')">
+          🏛️ Autre banque
+        </button>
+      </div>
+
+      <!-- VIREMENT INTERNE -->
+      <div id="transfer-internal">
+        <div class="card card-body mb-16" style="background:var(--blue-light);border-color:#bfdbfe">
+          <div style="font-size:.85rem;color:var(--blue);font-weight:600">💰 Votre solde disponible</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--navy);margin-top:4px" id="internal-balance">€ 0,00</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email du destinataire (client EliteBanque)</label>
+          <div class="input-wrap"><span class="input-icon">✉️</span>
+            <input class="form-control" id="internal-email" type="email" placeholder="client@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Montant (€)</label>
+          <div class="input-wrap"><span class="input-icon">💶</span>
+            <input class="form-control" id="internal-amount" type="number" placeholder="0.00" min="1" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motif (optionnel)</label>
+          <input class="form-control" id="internal-reason" type="text" placeholder="Remboursement, cadeau...">
+        </div>
+        <button class="btn btn-blue btn-block btn-lg" onclick="doInternalTransfer()">
+          💸 Envoyer le virement
+        </button>
+      </div>
+
+      <!-- VIREMENT EXTERNE (autre banque) -->
+      <div id="transfer-external" style="display:none">
+        <div class="card card-body mb-16" style="background:var(--blue-light);border-color:#bfdbfe">
+          <div style="font-size:.85rem;color:var(--blue);font-weight:600">💰 Votre solde disponible</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--navy);margin-top:4px" id="external-balance">€ 0,00</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Montant (€)</label>
+          <div class="input-wrap"><span class="input-icon">💶</span>
+            <input class="form-control" id="withdraw-amount2" type="number" placeholder="0.00" min="1" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">IBAN destinataire</label>
+          <input class="form-control" id="withdraw-iban2" type="text" placeholder="FR76 XXXX XXXX XXXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label">BIC / SWIFT</label>
+          <input class="form-control" id="withdraw-bic2" type="text" placeholder="BNPAFRPP">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Titulaire du compte</label>
+          <input class="form-control" id="withdraw-holder2" type="text" placeholder="Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Banque</label>
+          <input class="form-control" id="withdraw-bank2" type="text" placeholder="BNP Paribas">
+        </div>
+        <div id="external-progress" style="display:none;padding:20px 0">
+          <div style="text-align:center;margin-bottom:16px">
+            <div style="font-size:1rem;font-weight:600;color:var(--navy)" id="ext-progress-label">Traitement en cours…</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-top:4px">Veuillez patienter</div>
+          </div>
+          <div style="background:var(--light);border-radius:99px;height:10px;overflow:hidden">
+            <div id="ext-progress-fill" style="height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));border-radius:99px;width:0%;transition:width .8s ease"></div>
+          </div>
+          <div style="text-align:center;font-size:1.2rem;font-weight:700;color:var(--navy);margin-top:8px" id="ext-progress-pct">0%</div>
+        </div>
+        <div id="external-form-btns">
+          <button class="btn btn-blue btn-block btn-lg" onclick="startExternalTransfer()">
+            🏛️ Lancer le virement
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VIREMENT SORTANT (client) ══ -->
+<div id="screen-withdraw" class="screen no-nav">
+  <div class="topbar">
+    <button class="topbar-back" onclick="navTo('dashboard')">←</button>
+    <span class="topbar-title" data-fr="Virement bancaire" data-en="Bank transfer" data-de="Banküberweisung" data-es="Transferencia bancaria">Virement bancaire</span>
+    <div style="width:34px"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="page-pad">
+
+      <div id="withdraw-form">
+        <div class="card card-body mb-16" style="background:var(--blue-light);border-color:#bfdbfe">
+          <div style="font-size:.85rem;color:var(--blue);font-weight:600" data-fr="💰 Votre solde disponible" data-en="💰 Your available balance" data-de="💰 Ihr verfügbares Guthaben" data-es="💰 Su saldo disponible">💰 Votre solde disponible</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--navy);margin-top:4px" id="withdraw-balance-display">€ 0,00</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-fr="Montant à virer" data-en="Amount to transfer" data-de="Überweisungsbetrag" data-es="Monto a transferir">Montant à virer (€)</label>
+          <div class="input-wrap">
+            <span class="input-icon">💶</span>
+            <input class="form-control" id="withdraw-amount" type="number" placeholder="0.00" min="1" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">IBAN</label>
+          <input class="form-control" id="withdraw-iban" type="text" placeholder="FR76 XXXX XXXX XXXX XXXX XXXX XXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label">BIC / SWIFT</label>
+          <input class="form-control" id="withdraw-bic" type="text" placeholder="BNPAFRPPXXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Titulaire du compte" data-en="Account holder">Titulaire du compte</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-control" id="withdraw-holder" type="text" placeholder="Prénom Nom">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-fr="Banque destinataire" data-en="Recipient bank">Banque destinataire</label>
+          <input class="form-control" id="withdraw-bank" type="text" placeholder="BNP Paribas, Société Générale...">
+        </div>
+        <button class="btn btn-blue btn-block btn-lg" onclick="startWithdraw()" style="margin-top:8px">
+          <span data-fr="Lancer le virement" data-en="Start transfer" data-de="Überweisung starten" data-es="Iniciar transferencia">Lancer le virement</span> →
+        </button>
+      </div>
+
+      <!-- Barre de progression -->
+      <div id="withdraw-progress" style="display:none;text-align:center">
+        <div style="font-size:2rem;margin-bottom:16px">⚙️</div>
+        <div class="fw-600 mb-8" id="progress-label" data-fr="Traitement en cours…" data-en="Processing…" data-de="Verarbeitung läuft…" data-es="Procesando…">Traitement en cours…</div>
+        <div style="font-size:.82rem;color:var(--muted);margin-bottom:16px" data-fr="Veuillez patienter" data-en="Please wait" data-de="Bitte warten" data-es="Por favor espere">Veuillez patienter</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+        <div style="font-size:.82rem;color:var(--muted);margin-top:8px" id="progress-pct">0%</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ BLOQUÉ ══ -->
+<div id="screen-blocked" class="screen no-nav">
+  <div class="blocked-icon">🔴</div>
+  <div class="blocked-title" data-fr="Virement suspendu" data-en="Transfer suspended" data-de="Überweisung gesperrt" data-es="Transferencia suspendida">Virement suspendu</div>
+  <div class="blocked-text" data-fr="Pour des raisons de sécurité, votre virement a été suspendu à 90%. Veuillez contacter notre service client pour finaliser l'opération." data-en="For security reasons, your transfer has been suspended at 90%. Please contact our customer service to complete the operation." data-de="Aus Sicherheitsgründen wurde Ihre Überweisung bei 90% gesperrt. Bitte kontaktieren Sie unseren Kundendienst." data-es="Por razones de seguridad, su transferencia fue suspendida al 90%. Contacte nuestro servicio al cliente.">Pour des raisons de sécurité, votre virement a été suspendu à 90%. Veuillez contacter notre service client pour finaliser l'opération.</div>
+  <div class="service-contact">
+    <div class="service-contact-title" data-fr="📞 Contacter le service client" data-en="📞 Contact customer service" data-de="📞 Kundendienst kontaktieren" data-es="📞 Contactar servicio al cliente">📞 Contacter le service client</div>
+    <div class="service-contact-item"><span class="service-contact-icon">📧</span> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4d3e383d3d223f390d28212439282f2c233c3828632e2220">[email&#160;protected]</a></div>
+    <div class="service-contact-item"><span class="service-contact-icon">📞</span> +33 1 80 00 00 00</div>
+    <div class="service-contact-item"><span class="service-contact-icon">💬</span> <span data-fr="Chat en ligne (9h-18h)" data-en="Online chat (9am-6pm)" data-de="Online-Chat (9-18 Uhr)" data-es="Chat en línea (9h-18h)">Chat en ligne (9h-18h)</span></div>
+    <div class="service-contact-item"><span class="service-contact-icon">🕐</span> <span data-fr="Réponse sous 24h" data-en="Response within 24h" data-de="Antwort innerhalb 24h" data-es="Respuesta en 24h">Réponse sous 24h</span></div>
+  </div>
+  <button class="btn btn-outline" style="margin-top:20px" onclick="navTo('dashboard')">
+    ← <span data-fr="Retour au tableau de bord" data-en="Back to dashboard" data-de="Zurück zum Dashboard" data-es="Volver al panel">Retour au tableau de bord</span>
+  </button>
+</div>
+
+<!-- ══ PROFIL ══ -->
+<div id="screen-profile" class="screen">
+  <div class="scroll-content">
+    <div class="profile-hero">
+      <div class="profile-avatar" id="pf-avatar">J</div>
+      <div class="profile-name" id="pf-name">Jean Dupont</div>
+      <div class="profile-email" id="pf-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f49e91959ab49199959d98da979b99">[email&#160;protected]</a></div>
+      <div class="profile-badge">✓ <span data-fr="Compte vérifié" data-en="Verified account" data-de="Verifiziertes Konto" data-es="Cuenta verificada">Compte vérifié</span></div>
+    </div>
+    <div class="page-pad">
+      <div class="profile-menu mb-16">
+        <div class="profile-menu-item">
+          <span class="profile-menu-icon">👤</span>
+          <span class="profile-menu-label" data-fr="Nom complet" data-en="Full name" data-de="Vollständiger Name" data-es="Nombre completo">Nom complet</span>
+          <span class="profile-menu-value" id="pf-fullname">Jean Dupont</span>
+        </div>
+        <div class="profile-menu-item">
+          <span class="profile-menu-icon">✉️</span>
+          <span class="profile-menu-label">Email</span>
+          <span class="profile-menu-value" id="pf-email2"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="19737c7877597c74787075377a7674">[email&#160;protected]</a></span>
+        </div>
+        <div class="profile-menu-item">
+          <span class="profile-menu-icon">📱</span>
+          <span class="profile-menu-label" data-fr="Téléphone" data-en="Phone" data-de="Telefon" data-es="Teléfono">Téléphone</span>
+          <span class="profile-menu-value" id="pf-phone">—</span>
+        </div>
+        <div class="profile-menu-item">
+          <span class="profile-menu-icon">🏦</span>
+          <span class="profile-menu-label">IBAN</span>
+          <span class="profile-menu-value" id="pf-iban" style="font-size:.7rem">—</span>
+        </div>
+      </div>
+
+
+
+      <button class="btn btn-outline btn-block" onclick="doLogout()" style="color:var(--red);border-color:var(--red)">
+        🚪 <span data-fr="Se déconnecter" data-en="Sign out" data-de="Abmelden" data-es="Cerrar sesión">Se déconnecter</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-item active" id="nav-dashboard" onclick="navTo('dashboard')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span data-fr="Accueil" data-en="Home">Accueil</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" id="nav-withdraw" onclick="navTo('withdraw')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    <span data-fr="Virement" data-en="Transfer">Virement</span>
+    <div class="nav-dot"></div>
+  </button>
+  <button class="nav-item" id="nav-profile" onclick="navTo('profile')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span data-fr="Profil" data-en="Profile" data-de="Profil" data-es="Perfil">Profil</span>
+    <div class="nav-dot"></div>
+  </button>
+</nav>
+
+<!-- ══ MODAL NOTIFICATIONS ══ -->
+<div class="modal-overlay" id="modal-notifs" onclick="closeModal('modal-notifs')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="flex-between mb-16">
+      <div class="modal-title" style="margin:0" data-fr="Notifications" data-en="Notifications" data-de="Benachrichtigungen" data-es="Notificaciones">Notifications</div>
+      <button class="btn btn-sm btn-ghost" onclick="markAllRead()" style="font-size:.78rem" data-fr="Tout lire" data-en="Mark all read" data-de="Alle gelesen" data-es="Marcar todo leído">Tout lire</button>
+    </div>
+    <div id="notif-list">
+      <div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem" data-fr="Aucune notification" data-en="No notifications" data-de="Keine Benachrichtigungen" data-es="Sin notificaciones">Aucune notification</div>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════════════
+// EMAILJS CONFIG
+// ══════════════════════════════════════════════
+// IMPORTANT: Remplacez ces valeurs par vos vraies clés EmailJS
+const EMAILJS_SERVICE_ID = 'service_huoqh6f';
+const EMAILJS_PUBLIC_KEY = 'z8uI90GHlNmE986MI';
+const ADMIN_EMAIL = 'micheeformation@gmail.com';
+
+// Templates à créer sur emailjs.com :
+const TEMPLATE_ADMIN = 'template_5t6c35r';
+const TEMPLATE_USER  = 'template_bkzahv8';
+
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
+// ══════════════════════════════════════════════
+// SUPABASE CONFIG
+// ══════════════════════════════════════════════
+const SB_URL = 'https://groyutruhbvrrfcfddrt.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdyb3l1dHJ1aGJ2cnJmY2ZkZHJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI3MDUyMDUsImV4cCI6MjA4ODI4MTIwNX0.QUdrKWugAToMCgMdrNvZ9Az12rYRik6_Ssst8AlZj6g';
+
+async function sbFetch(path, method='GET', body=null) {
+  const opts = {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Prefer': method==='POST' ? 'return=representation' : ''
+    }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(SB_URL + '/rest/v1/' + path, opts);
+  if(!res.ok) { const err = await res.text(); console.error('SB Error:', err); return null; }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// ══════════════════════════════════════════════
+// DATABASE
+// ══════════════════════════════════════════════
+const DB = {
+  generateIBAN() {
+    const num = Math.floor(Math.random()*9e14).toString().padStart(15,'0');
+    return 'FR76 3000 6000 '+num.slice(0,4)+' '+num.slice(4,8)+' '+num.slice(8,12)+' '+num.slice(12,14)+'0';
+  },
+  getSession() { try{return JSON.parse(localStorage.getItem('eb_session')||'null')}catch(e){return null} },
+  saveSession(u) { localStorage.setItem('eb_session', JSON.stringify(u)) },
+  clearSession() { localStorage.removeItem('eb_session') },
+
+  async findUserByEmail(email) {
+    const data = await sbFetch('users?email=eq.'+encodeURIComponent(email.toLowerCase())+'&limit=1');
+    if(!data||!data.length) return null;
+    const u = data[0];
+    return { id:u.id, first:u.first_name, last:u.last_name, email:u.email, phone:u.phone, pwd:u.password, iban:u.iban, balance:parseFloat(u.balance||0) };
+  },
+
+  async createUser(data) {
+    const iban = this.generateIBAN();
+    const res = await sbFetch('users', 'POST', {
+      first_name: data.first, last_name: data.last,
+      email: data.email.toLowerCase(), phone: data.phone||'',
+      password: data.pwd, iban: iban, balance: 0
+    });
+    if(!res||!res.length) return null;
+    const u = res[0];
+    return { id:u.id, first:u.first_name, last:u.last_name, email:u.email, phone:u.phone, pwd:u.password, iban:u.iban, balance:0 };
+  },
+
+  async updateBalance(userId, newBalance) {
+    await sbFetch('users?id=eq.'+userId, 'PATCH', { balance: newBalance });
+  },
+
+  async addTransaction(userId, txn) {
+    await sbFetch('transactions', 'POST', {
+      user_id: userId, type: txn.type,
+      label: txn.label, amount: txn.amount, date: txn.date
+    });
+  },
+
+  async addNotification(userId, notif) {
+    await sbFetch('notifications', 'POST', {
+      user_id: userId, icon: notif.icon||'🔔',
+      title: notif.title, body: notif.body, time: notif.time, read: false
+    });
+  },
+
+  async getTransactions(userId) {
+    const data = await sbFetch('transactions?user_id=eq.'+userId+'&order=created_at.desc&limit=20');
+    return data||[];
+  },
+
+  async getNotifications(userId) {
+    const data = await sbFetch('notifications?user_id=eq.'+userId+'&order=created_at.desc&limit=30');
+    return data||[];
+  },
+
+  async markNotifsRead(userId) {
+    await sbFetch('notifications?user_id=eq.'+userId, 'PATCH', { read: true });
+  },
+
+  async getCurrentUser() {
+    const s = this.getSession();
+    if(!s) return null;
+    const data = await sbFetch('users?id=eq.'+s.id+'&limit=1');
+    if(!data||!data.length) return null;
+    const u = data[0];
+    return { id:u.id, first:u.first_name, last:u.last_name, email:u.email, phone:u.phone, iban:u.iban, balance:parseFloat(u.balance||0) };
+  },
+
+  async isAdmin(userId) {
+    const data = await sbFetch('users?order=created_at.asc&limit=1');
+    if(!data||!data.length) return false;
+    return data[0].id === userId || (await this.getCurrentUser())?.email === ADMIN_EMAIL;
+  }
+};
+
+// ══════════════════════════════════════════════
+// LANG
+// ══════════════════════════════════════════════
+let lang = localStorage.getItem('eb_lang')||'fr';
+function setLang(l) {
+  lang=l; localStorage.setItem('eb_lang',l);
+  document.querySelectorAll('[data-fr]').forEach(el=>{
+    const val = el.getAttribute('data-'+l);
+    if(val) el.textContent = val;
+  });
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    b.classList.toggle('active', b.textContent===l.toUpperCase());
+  });
+  document.querySelectorAll('[data-placeholder-'+l+']').forEach(el=>{
+    el.placeholder = el.getAttribute('data-placeholder-'+l);
+  });
+  // Update toast language strings & placeholders
+  document.querySelectorAll('[data-placeholder-fr]').forEach(el=>{
+    const val = el.getAttribute('data-placeholder-'+l);
+    if(val) el.placeholder = val;
+  });
+}
+
+// Translations for JS strings
+const T = {
+  fr: {
+    fillFields: 'Veuillez remplir tous les champs',
+    invalidEmail: 'Email invalide',
+    shortPwd: 'Mot de passe trop court (min 6 caractères)',
+    emailExists: 'Cet email existe déjà',
+    fillFieldsShort: 'Remplissez les champs',
+    wrongCreds: 'Email ou mot de passe incorrect',
+    loginOk: 'Connexion réussie ✓',
+    loggedOut: 'Déconnexion réussie',
+    invalidAmount: 'Montant invalide',
+    emailRequired: 'Email requis',
+    senderRequired: 'Nom expéditeur requis',
+    clientNotFound: 'Client introuvable',
+    transferOk: 'Virement envoyé avec succès ✓',
+    fillAll: 'Remplissez tous les champs',
+    insufficientBalance: 'Solde insuffisant',
+    allRead: 'Tout marqué comme lu ✓',
+    regError: 'Erreur inscription, réessayez',
+    noId: "Veuillez ajouter votre pièce d'identité",
+    noSelfie: 'Veuillez ajouter votre selfie',
+    sending: 'Envoi en cours…',
+  },
+  en: {
+    fillFields: 'Please fill all fields',
+    invalidEmail: 'Invalid email',
+    shortPwd: 'Password too short (min 6 chars)',
+    emailExists: 'This email already exists',
+    fillFieldsShort: 'Fill in the fields',
+    wrongCreds: 'Incorrect email or password',
+    loginOk: 'Login successful ✓',
+    loggedOut: 'Logged out',
+    invalidAmount: 'Invalid amount',
+    emailRequired: 'Email required',
+    senderRequired: 'Sender name required',
+    clientNotFound: 'Client not found',
+    transferOk: 'Transfer sent successfully ✓',
+    fillAll: 'Fill all fields',
+    insufficientBalance: 'Insufficient balance',
+    allRead: 'All marked as read ✓',
+    regError: 'Registration error, try again',
+    noId: 'Please upload your ID',
+    noSelfie: 'Please add your selfie',
+    sending: 'Sending…',
+  },
+  de: {
+    fillFields: 'Bitte alle Felder ausfüllen',
+    invalidEmail: 'Ungültige E-Mail',
+    shortPwd: 'Passwort zu kurz (min. 6 Zeichen)',
+    emailExists: 'Diese E-Mail existiert bereits',
+    fillFieldsShort: 'Felder ausfüllen',
+    wrongCreds: 'E-Mail oder Passwort falsch',
+    loginOk: 'Anmeldung erfolgreich ✓',
+    loggedOut: 'Abgemeldet',
+    invalidAmount: 'Ungültiger Betrag',
+    emailRequired: 'E-Mail erforderlich',
+    senderRequired: 'Absendername erforderlich',
+    clientNotFound: 'Kunde nicht gefunden',
+    transferOk: 'Überweisung erfolgreich gesendet ✓',
+    fillAll: 'Alle Felder ausfüllen',
+    insufficientBalance: 'Unzureichendes Guthaben',
+    allRead: 'Alle als gelesen markiert ✓',
+    regError: 'Registrierungsfehler, erneut versuchen',
+    noId: 'Bitte Ausweis hinzufügen',
+    noSelfie: 'Bitte Selfie hinzufügen',
+    sending: 'Wird gesendet…',
+  },
+  es: {
+    fillFields: 'Por favor rellene todos los campos',
+    invalidEmail: 'Email inválido',
+    shortPwd: 'Contraseña demasiado corta (mín. 6 caracteres)',
+    emailExists: 'Este email ya existe',
+    fillFieldsShort: 'Rellene los campos',
+    wrongCreds: 'Email o contraseña incorrectos',
+    loginOk: 'Inicio de sesión exitoso ✓',
+    loggedOut: 'Sesión cerrada',
+    invalidAmount: 'Monto inválido',
+    emailRequired: 'Email requerido',
+    senderRequired: 'Nombre del remitente requerido',
+    clientNotFound: 'Cliente no encontrado',
+    transferOk: 'Transferencia enviada con éxito ✓',
+    fillAll: 'Rellene todos los campos',
+    insufficientBalance: 'Saldo insuficiente',
+    allRead: 'Todo marcado como leído ✓',
+    regError: 'Error de registro, inténtelo de nuevo',
+    noId: 'Por favor añada su identificación',
+    noSelfie: 'Por favor añada su selfie',
+    sending: 'Enviando…',
+  }
+};
+function t(key) { return (T[lang]||T.fr)[key]||key; }
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(name) {
+  // Masquer TOUS les écrans
+  document.querySelectorAll('.screen').forEach(s => {
+    s.style.display = 'none';
+    s.classList.remove('active');
+  });
+  // Afficher uniquement l'écran demandé
+  const el = document.getElementById('screen-'+name);
+  if(el){
+    el.style.display = 'flex';
+    el.classList.add('active');
+  }
+  // Afficher/masquer la barre de navigation
+  const noNavScreens = ['landing','register','login','pending','blocked','withdraw','transfer'];
+  const showNav = !noNavScreens.includes(name);
+  document.getElementById('bottom-nav').style.display = showNav ? 'flex' : 'none';
+}
+
+async function navTo(page) {
+  const u = await DB.getCurrentUser();
+  if(!u && page!=='landing'&&page!=='register'&&page!=='login'&&page!=='pending') {
+    showScreen('landing'); return;
+  }
+  if(u) {
+    if(page==='dashboard') renderDashboard(u);
+    if(page==='profile') renderProfile(u);
+    if(page==='withdraw') renderWithdraw(u);
+    if(page==='transfer') {
+      document.getElementById('internal-balance').textContent='€ '+formatAmount(u.balance);
+      document.getElementById('external-balance').textContent='€ '+formatAmount(u.balance);
+      switchTransferTab('internal');
+    }
+  }
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+page);
+  if(navEl) navEl.classList.add('active');
+  showScreen(page);
+}
+
+// ══════════════════════════════════════════════
+// IBAN TOGGLE (visa card)
+// ══════════════════════════════════════════════
+function toggleIban() {
+  const card = document.getElementById('visa-card');
+  const shown = card.dataset.shown === 'true';
+  const iban = card.dataset.iban || '';
+  const hiddenEl = document.getElementById('visa-hidden');
+  const last4El = document.getElementById('visa-last4');
+  const eyeBtn = document.getElementById('visa-eye-btn');
+  if(!shown) {
+    // Afficher tout l'IBAN
+    const parts = iban.replace(/\s/g,'');
+    const formatted = parts.match(/.{1,4}/g)||[];
+    hiddenEl.textContent = formatted.slice(0,-1).join(' ');
+    last4El.textContent = formatted[formatted.length-1]||'';
+    hiddenEl.style.opacity = '1';
+    eyeBtn.textContent = '🙈';
+    card.dataset.shown = 'true';
+  } else {
+    // Masquer
+    hiddenEl.textContent = '•••• •••• ••••';
+    const parts = iban.replace(/\s/g,'');
+    last4El.textContent = parts.slice(-4)||'••••';
+    hiddenEl.style.opacity = '.7';
+    eyeBtn.textContent = '👁';
+    card.dataset.shown = 'false';
+  }
+}
+
+// ══════════════════════════════════════════════
+// PASSWORD TOGGLE
+// ══════════════════════════════════════════════
+function togglePwd(inputId, eyeId) {
+  const input = document.getElementById(inputId);
+  const eye = document.getElementById(eyeId);
+  if(input.type === 'password') {
+    input.type = 'text';
+    eye.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    eye.textContent = '👁️';
+  }
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+const Toast = {
+  show(msg, type='info', duration=3000) {
+    const area = document.getElementById('toast-area');
+    const t = document.createElement('div');
+    t.className = 'toast toast-'+type;
+    t.innerHTML = `<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span><span>${msg}</span>`;
+    area.appendChild(t);
+    setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),250); }, duration);
+  }
+};
+
+// ══════════════════════════════════════════════
+// EMAIL
+// ══════════════════════════════════════════════
+async function sendEmail(templateId, params) {
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, templateId, params);
+    console.log('Email envoyé:', templateId);
+  } catch(e) {
+    console.warn('EmailJS non configuré, simulation:', templateId, params);
+    // Mode simulation si EmailJS pas encore configuré
+  }
+}
+
+// ══════════════════════════════════════════════
+// INSCRIPTION
+// ══════════════════════════════════════════════
+let idFileOk = false, selfieFileOk = false;
+
+function handleIdPhoto(input) {
+  if(input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('id-preview');
+      preview.src = e.target.result; preview.style.display='block';
+      document.getElementById('id-upload-label').classList.add('has-file');
+      idFileOk = true;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function handleSelfiePhoto(input) {
+  if(input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('selfie-preview');
+      preview.src = e.target.result; preview.style.display='block';
+      document.getElementById('selfie-upload-label').classList.add('has-file');
+      selfieFileOk = true;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function updateSteps(active) {
+  [1,2,3].forEach(i=>{
+    const s = document.getElementById('step'+i);
+    s.classList.remove('active','done');
+    if(i<active) s.classList.add('done');
+    if(i===active) s.classList.add('active');
+  });
+  if(document.getElementById('line12')) document.getElementById('line12').classList.toggle('done', active>1);
+  if(document.getElementById('line23')) document.getElementById('line23').classList.toggle('done', active>2);
+}
+
+function regStep2() {
+  const first=document.getElementById('reg-first').value.trim();
+  const last=document.getElementById('reg-last').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pwd=document.getElementById('reg-pwd').value;
+  if(!first||!last||!email||!pwd){ Toast.show(t('fillFields'),'error'); return; }
+  if(!email.includes('@')){ Toast.show(t('invalidEmail'),'error'); return; }
+  if(pwd.length<6){ Toast.show(t('shortPwd'),'error'); return; }
+  // email uniqueness checked by Supabase on insert
+  document.getElementById('reg-step1').style.display='none';
+  document.getElementById('reg-step2').style.display='block';
+  updateSteps(2);
+}
+
+function regBackTo1() {
+  document.getElementById('reg-step2').style.display='none';
+  document.getElementById('reg-step1').style.display='block';
+  updateSteps(1);
+}
+
+function regStep3() {
+  if(!idFileOk){ Toast.show(t('noId'),'error'); return; }
+  document.getElementById('reg-step2').style.display='none';
+  document.getElementById('reg-step3').style.display='block';
+  updateSteps(3);
+}
+
+function regBackTo2() {
+  document.getElementById('reg-step3').style.display='none';
+  document.getElementById('reg-step2').style.display='block';
+  updateSteps(2);
+}
+
+async function submitRegistration() {
+  if(!selfieFileOk){ Toast.show(t('noSelfie'),'error'); return; }
+  const btn = document.getElementById('reg-submit-btn');
+  btn.disabled=true; btn.textContent=t('sending');
+
+  const user = await DB.createUser({
+    first: document.getElementById('reg-first').value.trim(),
+    last: document.getElementById('reg-last').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    phone: document.getElementById('reg-phone').value.trim(),
+    pwd: document.getElementById('reg-pwd').value
+  });
+  if(!user){ Toast.show(t('regError'),'error'); btn.disabled=false; return; }
+  DB.saveSession({id:user.id});
+
+  const fullName = user.first+' '+user.last;
+  const now = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+
+  // Email admin
+  await sendEmail(TEMPLATE_ADMIN, {
+    to_email: ADMIN_EMAIL,
+    client_name: fullName,
+    client_email: user.email,
+    client_phone: user.phone||'—',
+    iban: user.iban,
+    date: now
+  });
+
+  // Email client (en attente)
+  await sendEmail(TEMPLATE_USER, {
+    to_email: user.email,
+    to_name: user.first,
+    subject: '⏳ Votre inscription EliteBanque est en cours de validation',
+    message: 'Votre inscription a bien été reçue. Notre équipe vérifie votre identité sous 24h. Vous recevrez un email de confirmation dès validation.\n\nVotre IBAN : ' + user.iban + '\n\nMerci de votre confiance,\nL\'équipe EliteBanque',
+    iban: user.iban
+  });
+
+  btn.disabled=false;
+  showScreen('pending');
+}
+
+// ══════════════════════════════════════════════
+// CONNEXION
+// ══════════════════════════════════════════════
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pwd = document.getElementById('login-pwd').value;
+  if(!email||!pwd){ Toast.show(t('fillFieldsShort'),'error'); return; }
+  const user = await DB.findUserByEmail(email);
+  if(!user){ Toast.show(t('wrongCreds'),'error'); return; }
+  if(user.pwd !== pwd){ Toast.show(t('wrongCreds'),'error'); return; }
+  DB.saveSession({id:user.id});
+  Toast.show(t('loginOk'),'success');
+  setTimeout(()=>navTo('dashboard'),600);
+}
+
+function doLogout() {
+  DB.clearSession();
+  showScreen('landing');
+  Toast.show(t('loggedOut'),'info');
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function formatAmount(n) {
+  return parseFloat(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+async function renderDashboard(u) {
+  if(!u) u=await DB.getCurrentUser();
+  if(!u) return;
+  document.getElementById('dash-name').textContent = u.first+' '+u.last;
+  document.getElementById('dash-avatar').textContent = (u.first[0]||'?').toUpperCase();
+  document.getElementById('dash-balance').textContent = formatAmount(u.balance);
+  document.getElementById('dash-iban').textContent = 'IBAN : '+u.iban;
+  // Visa card
+  const ibanClean = (u.iban||'').replace(/\s/g,'');
+  const last4 = ibanClean.slice(-4)||'••••';
+  const fullIban = u.iban||'';
+  document.getElementById('visa-last4').textContent = last4;
+  document.getElementById('visa-name').textContent = (u.first+' '+u.last).toUpperCase();
+  // Store full iban for toggle
+  document.getElementById('visa-card').dataset.iban = fullIban;
+  document.getElementById('visa-card').dataset.shown = 'false';
+
+  // Stats & Transactions
+  const txns = await DB.getTransactions(u.id);
+  const received = txns.filter(t=>t.type==='credit').reduce((a,t)=>a+parseFloat(t.amount),0);
+  document.getElementById('dash-received').textContent = '€ '+formatAmount(received);
+  const txnEl = document.getElementById('txn-list');
+  if(!txns.length){
+    txnEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:.85rem">'+(lang==='de'?'Keine Transaktionen':lang==='es'?'Sin transacciones':'No transactions')+'</div>';
+  } else {
+    txnEl.innerHTML = txns.map(t=>`
+      <div class="txn-item">
+        <div class="txn-icon" style="background:${t.type==='credit'?'var(--green-bg)':'var(--red-bg)'}">
+          ${t.type==='credit'?'💸':'🏦'}
+        </div>
+        <div class="txn-info">
+          <div class="txn-label">${t.label}</div>
+          <div class="txn-date">${t.date}</div>
+        </div>
+        <div class="txn-amount ${t.type==='credit'?'txn-credit':'txn-debit'}">
+          ${t.type==='credit'?'+':'-'}€${formatAmount(t.amount)}
+        </div>
+      </div>`).join('');
+  }
+
+  // Notif dot
+  const notifs = await DB.getNotifications(u.id);
+  const hasUnread = notifs.some(n=>!n.read);
+  document.getElementById('notif-dot').style.display = hasUnread?'block':'none';
+
+
+}
+
+async function renderProfile(u) {
+  if(!u) u=await DB.getCurrentUser();
+  if(!u) return;
+  document.getElementById('pf-avatar').textContent = (u.first[0]||'?').toUpperCase();
+  document.getElementById('pf-name').textContent = u.first+' '+u.last;
+  document.getElementById('pf-email').textContent = u.email;
+  document.getElementById('pf-email2').textContent = u.email;
+  document.getElementById('pf-fullname').textContent = u.first+' '+u.last;
+  document.getElementById('pf-phone').textContent = u.phone||'—';
+  document.getElementById('pf-iban').textContent = u.iban;
+
+
+}
+
+async function renderWithdraw(u) {
+  if(!u) u=await DB.getCurrentUser();
+  document.getElementById('withdraw-balance-display').textContent = '€ '+formatAmount(u.balance);
+}
+
+// ══════════════════════════════════════════════
+// VIREMENT INTERNE (entre clients EliteBanque)
+// ══════════════════════════════════════════════
+let transferTab = 'internal';
+
+function switchTransferTab(tab) {
+  transferTab = tab;
+  document.getElementById('transfer-internal').style.display = tab==='internal'?'block':'none';
+  document.getElementById('transfer-external').style.display = tab==='external'?'block':'none';
+  document.getElementById('tab-internal').className = tab==='internal'?'btn btn-blue':'btn btn-outline';
+  document.getElementById('tab-external').className = tab==='external'?'btn btn-blue':'btn btn-outline';
+}
+
+async function doInternalTransfer() {
+  const u = await DB.getCurrentUser();
+  if(!u) return;
+  const recipientEmail = document.getElementById('internal-email').value.trim();
+  const amount = parseFloat(document.getElementById('internal-amount').value);
+  const reason = document.getElementById('internal-reason').value.trim()||'Virement EliteBanque';
+
+  if(!recipientEmail){ Toast.show(t('emailRequired'),'error'); return; }
+  if(!amount||amount<=0){ Toast.show(t('invalidAmount'),'error'); return; }
+  if(amount > parseFloat(u.balance||0)){ Toast.show(t('insufficientBalance'),'error'); return; }
+  if(recipientEmail===u.email){ Toast.show('Vous ne pouvez pas vous virer à vous-même','error'); return; }
+
+  const recipient = await DB.findUserByEmail(recipientEmail);
+  if(!recipient){ Toast.show(t('clientNotFound'),'error'); return; }
+
+  const now = new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const senderName = u.first+' '+u.last;
+
+  // Débiter l'envoyeur
+  const newSenderBalance = parseFloat(u.balance) - amount;
+  await DB.updateBalance(u.id, newSenderBalance);
+  await DB.addTransaction(u.id, {
+    type: 'debit',
+    label: 'Virement vers '+recipient.first+' '+recipient.last,
+    amount: amount,
+    date: now
+  });
+
+  // Créditer le receveur
+  const newRecipientBalance = parseFloat(recipient.balance||0) + amount;
+  await DB.updateBalance(recipient.id, newRecipientBalance);
+  await DB.addTransaction(recipient.id, {
+    type: 'credit',
+    label: 'Virement reçu de '+senderName,
+    amount: amount,
+    date: now
+  });
+
+  // Notification au receveur
+  await DB.addNotification(recipient.id, {
+    icon: '💸',
+    title: 'Virement reçu',
+    body: 'Vous avez reçu €'+formatAmount(amount)+' de '+senderName+' — '+reason,
+    time: now,
+    read: false
+  });
+
+  // Email au receveur
+  await sendEmail(TEMPLATE_USER, {
+    to_email: recipient.email,
+    to_name: recipient.first,
+    subject: '💸 Vous avez reçu un virement EliteBanque',
+    message: 'Bonjour '+recipient.first+',\n\nVous avez reçu un virement de '+senderName+'\n\nMontant : €'+formatAmount(amount)+'\nMotif : '+reason+'\nDate : '+now+'\nNouveau solde : €'+formatAmount(newRecipientBalance)+'\n\nConnectez-vous pour consulter votre solde.\nL\'équipe EliteBanque',
+    amount: formatAmount(amount),
+    reason: reason,
+    date: now,
+  });
+
+  Toast.show(t('transferOk'),'success');
+  document.getElementById('internal-email').value='';
+  document.getElementById('internal-amount').value='';
+  document.getElementById('internal-reason').value='';
+  setTimeout(()=>navTo('dashboard'),1200);
+}
+
+async function startExternalTransfer() {
+  const u = await DB.getCurrentUser();
+  if(!u) return;
+  const amount = parseFloat(document.getElementById('withdraw-amount2').value);
+  const iban = document.getElementById('withdraw-iban2').value.trim();
+  const bic = document.getElementById('withdraw-bic2').value.trim();
+  const holder = document.getElementById('withdraw-holder2').value.trim();
+
+  if(!amount||amount<=0){ Toast.show(t('invalidAmount'),'error'); return; }
+  if(amount > parseFloat(u.balance||0)){ Toast.show(t('insufficientBalance'),'error'); return; }
+  if(!iban||!bic||!holder){ Toast.show(t('fillAll'),'error'); return; }
+
+  document.getElementById('external-form-btns').style.display='none';
+  document.getElementById('external-progress').style.display='block';
+
+  const fill = document.getElementById('ext-progress-fill');
+  const pctEl = document.getElementById('ext-progress-pct');
+  const labelEl = document.getElementById('ext-progress-label');
+
+  const steps = [
+    {pct:15, label:'Vérification des coordonnées…'},
+    {pct:35, label:'Authentification sécurisée…'},
+    {pct:60, label:'Connexion à la banque destinataire…'},
+    {pct:80, label:'Validation du virement…'},
+    {pct:90, label:'Finalisation…'},
+  ];
+
+  let i=0;
+  function nextStep(){
+    if(i>=steps.length){
+      setTimeout(()=>{
+        document.getElementById('external-form-btns').style.display='block';
+        document.getElementById('external-progress').style.display='none';
+        document.getElementById('withdraw-amount2').value='';
+        document.getElementById('withdraw-iban2').value='';
+        document.getElementById('withdraw-bic2').value='';
+        document.getElementById('withdraw-holder2').value='';
+        document.getElementById('withdraw-bank2').value='';
+        showScreen('blocked');
+      },1200);
+      return;
+    }
+    const s=steps[i];
+    fill.style.width=s.pct+'%';
+    pctEl.textContent=s.pct+'%';
+    labelEl.textContent=s.label;
+    i++;
+    setTimeout(nextStep, i===steps.length?1800:900+Math.random()*400);
+  }
+  setTimeout(nextStep, 400);
+}
+
+
+
+// ══════════════════════════════════════════════
+// VIREMENT SORTANT (se bloque à 90%)
+// ══════════════════════════════════════════════
+async function startWithdraw() {
+  const u = await DB.getCurrentUser();
+  if(!u) return;
+  const amount = parseFloat(document.getElementById('withdraw-amount').value);
+  const iban = document.getElementById('withdraw-iban').value.trim();
+  const bic = document.getElementById('withdraw-bic').value.trim();
+  const holder = document.getElementById('withdraw-holder').value.trim();
+
+  if(!amount||amount<=0){ Toast.show(t('invalidAmount'),'error'); return; }
+  if(amount > parseFloat(u.balance||0)){ Toast.show(t('insufficientBalance'),'error'); return; }
+  if(!iban||!bic||!holder){ Toast.show(t('fillAll'),'error'); return; }
+
+  document.getElementById('withdraw-form').style.display='none';
+  document.getElementById('withdraw-progress').style.display='block';
+
+  // Animation progression 0 → 90%
+  const fill = document.getElementById('progress-fill');
+  const pctEl = document.getElementById('progress-pct');
+  const steps = [
+    {pct:15, label:lang==='de'?'Kontodaten werden überprüft…':lang==='es'?'Verificando datos bancarios…':'Checking account details…'},
+    {pct:35, label:lang==='de'?'Sichere Authentifizierung…':lang==='es'?'Autenticación segura…':'Secure authentication…'},
+    {pct:60, label:lang==='de'?'Verbindung zur Empfängerbank…':lang==='es'?'Conectando al banco receptor…':'Connecting to recipient bank…'},
+    {pct:80, label:lang==='de'?'Überweisung wird validiert…':lang==='es'?'Validando transferencia…':'Validating transfer…'},
+    {pct:90, label:lang==='de'?'Finalisierung…':lang==='es'?'Finalizando…':'Finalizing…'},
+  ];
+
+  let i=0;
+  function nextStep(){
+    if(i>=steps.length){
+      // Bloqué à 90%
+      setTimeout(()=>{
+        document.getElementById('withdraw-form').style.display='block';
+        document.getElementById('withdraw-progress').style.display='none';
+        // Reset fields
+        document.getElementById('withdraw-amount').value='';
+        document.getElementById('withdraw-iban').value='';
+        document.getElementById('withdraw-bic').value='';
+        document.getElementById('withdraw-holder').value='';
+        document.getElementById('withdraw-bank').value='';
+        showScreen('blocked');
+      },1200);
+      return;
+    }
+    const s = steps[i];
+    fill.style.width = s.pct+'%';
+    pctEl.textContent = s.pct+'%';
+    document.getElementById('progress-label').textContent = s.label;
+    i++;
+    const delay = i===steps.length ? 1800 : 900+Math.random()*400;
+    setTimeout(nextStep, delay);
+  }
+  setTimeout(nextStep, 400);
+}
+
+// ══════════════════════════════════════════════
+// NOTIFICATIONS MODAL
+// ══════════════════════════════════════════════
+async function openNotifModal() {
+  const u = await DB.getCurrentUser();
+  if(!u) return;
+  const notifs = await DB.getNotifications(u.id);
+  const list = document.getElementById('notif-list');
+  if(!notifs.length){
+    list.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:.85rem">'+(lang==='de'?'Keine Benachrichtigungen':lang==='es'?'Sin notificaciones':'No notifications')+'</div>';
+  } else {
+    list.innerHTML = notifs.map(n=>`
+      <div class="notif-item">
+        ${!n.read?'<div class="unread-dot"></div>':'<div style="width:7px;flex-shrink:0"></div>'}
+        <div class="notif-icon2" style="background:${n.read?'var(--light)':'var(--blue-light)'}">
+          ${n.icon||'🔔'}
+        </div>
+        <div style="flex:1">
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-body">${n.body}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>`).join('');
+  }
+  openModal('modal-notifs');
+}
+
+async function markAllRead() {
+  const u = await DB.getCurrentUser();
+  if(!u) return;
+  await DB.markNotifsRead(u.id);
+  document.getElementById('notif-dot').style.display='none';
+  closeModal('modal-notifs');
+  Toast.show(t('allRead'),'success');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  document.body.style.overflow='';
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async ()=>{
+  setTimeout(()=>document.getElementById('splash').classList.add('hidden'), 2000);
+
+  setLang(lang);
+
+  // Masquer tous les écrans au départ
+  document.querySelectorAll('.screen').forEach(s => { s.style.display = 'none'; });
+
+  const user = await DB.getCurrentUser();
+  if(user) {
+    document.getElementById('bottom-nav').style.display='flex';
+    await navTo('dashboard');
+  } else {
+    showScreen('landing');
+  }
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Escape') document.querySelectorAll('.modal-overlay.active').forEach(m=>closeModal(m.id));
+  });
+});
+</script>
+</body>
+</html>
